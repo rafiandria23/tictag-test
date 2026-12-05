@@ -2778,7 +2778,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@expo/metro-config@npm:58.0.25, @expo/metro-config@npm:~58.0.25":
+"@expo/metro-config@npm:58.0.25, @expo/metro-config@npm:^58.0.0, @expo/metro-config@npm:~58.0.25":
   version: 58.0.25
   resolution: "@expo/metro-config@npm:58.0.25"
   dependencies:
@@ -2818,46 +2818,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@expo/metro-config@npm:^58.0.0":
-  version: 58.0.24
-  resolution: "@expo/metro-config@npm:58.0.24"
-  dependencies:
-    2g: "npm:^1.0.1"
-    "@babel/code-frame": "npm:^7.20.0"
-    "@babel/core": "npm:^7.20.0"
-    "@babel/generator": "npm:^7.20.5"
-    "@expo/config": "npm:~58.0.13"
-    "@expo/env": "npm:~2.6.0"
-    "@expo/json-file": "npm:~11.2.1"
-    "@expo/metro": "npm:~58.0.0"
-    "@expo/platforms": "npm:^58.0.1"
-    "@expo/require-utils": "npm:^58.0.6"
-    "@expo/spawn-async": "npm:^1.8.0"
-    "@jridgewell/gen-mapping": "npm:^0.3.13"
-    "@jridgewell/remapping": "npm:^2.3.5"
-    "@jridgewell/sourcemap-codec": "npm:^1.5.5"
-    "@jridgewell/trace-mapping": "npm:^0.3.31"
-    "@react-native/js-polyfills": "npm:0.88.1"
-    browserslist: "npm:^4.25.0"
-    chalk: "npm:^4.1.0"
-    debug: "npm:^4.3.2"
-    hermes-parser: "npm:^0.36.0"
-    jsc-safe-url: "npm:^0.2.4"
-    lightningcss: "npm:^1.30.1"
-    noxcturnal: "npm:^0.1.14"
-    picomatch: "npm:^4.0.4"
-    postcss: "npm:^8.5.23"
-    resolve-from: "npm:^5.0.0"
-    tinyglobby: "npm:^0.2.15"
-  peerDependencies:
-    expo: "*"
-  peerDependenciesMeta:
-    expo:
-      optional: true
-  checksum: 10c0/bb5a5e0f0bdc3b538aed3922bd74d95165a461b1180f44cc619084f22d9a7f967212029998b7544cda013f1c010e58876561ebaf46218f7cb5a7a1e01ea24e32
-  languageName: node
-  linkType: hard
-
 "@expo/metro-file-map@npm:^58.0.8":
   version: 58.0.8
   resolution: "@expo/metro-file-map@npm:58.0.8"
@@ -2871,29 +2831,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@expo/metro-runtime@npm:^58.0.0":
-  version: 58.0.17
-  resolution: "@expo/metro-runtime@npm:58.0.17"
-  dependencies:
-    "@expo/log-box": "npm:^58.0.15"
-    anser: "npm:^1.4.9"
-    pretty-format: "npm:^29.7.0"
-    stacktrace-parser: "npm:^0.1.10"
-    whatwg-fetch: "npm:^3.0.0"
-  peerDependencies:
-    "@expo/log-box": ^58.0.15
-    expo: "*"
-    react: "*"
-    react-dom: "*"
-    react-native: "*"
-  peerDependenciesMeta:
-    react-dom:
-      optional: true
-  checksum: 10c0/06994e627bbd4194b062e0708d49a7353204c0eb7f35585d9f3ae78e58d20cca787a3029fd6c07ab30d4f8a44ee829c20e6bdde921eff949daecb20c6d1715f9
-  languageName: node
-  linkType: hard
-
-"@expo/metro-runtime@npm:^58.0.18":
+"@expo/metro-runtime@npm:^58.0.0, @expo/metro-runtime@npm:^58.0.18":
   version: 58.0.18
   resolution: "@expo/metro-runtime@npm:58.0.18"
   dependencies:
@@ -2912,28 +2850,6 @@ __metadata:
     react-dom:
       optional: true
   checksum: 10c0/4e69ee01afb40afc3a0e4df79e80a2b084fe802a08872df53be3fc662e257419a2c82fc2d16c84ef4e84289272f8f963e9d4a40fe66a7a11da6c180fbacffd85
-  languageName: node
-  linkType: hard
-
-"@expo/metro@npm:~58.0.0":
-  version: 58.0.0
-  resolution: "@expo/metro@npm:58.0.0"
-  dependencies:
-    metro: "npm:0.87.1"
-    metro-babel-transformer: "npm:0.87.1"
-    metro-cache: "npm:0.87.1"
-    metro-cache-key: "npm:0.87.1"
-    metro-config: "npm:0.87.1"
-    metro-core: "npm:0.87.1"
-    metro-file-map: "npm:0.87.1"
-    metro-minify-terser: "npm:0.87.1"
-    metro-resolver: "npm:0.87.1"
-    metro-runtime: "npm:0.87.1"
-    metro-source-map: "npm:0.87.1"
-    metro-symbolicate: "npm:0.87.1"
-    metro-transform-plugins: "npm:0.87.1"
-    metro-transform-worker: "npm:0.87.1"
-  checksum: 10c0/7c9f7d0a3517d150de9c0a9ab893173ab220be7fab72303228c8b4c33eb5d4e0d91a2c4cc7c5f2ebc94418d127f13a0fa6be3d56136d4281e6d4162fd27c6b49
   languageName: node
   linkType: hard
 
@@ -4407,24 +4323,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@noxcturnal/noxcturnal-darwin-arm64@npm:0.1.14":
-  version: 0.1.14
-  resolution: "@noxcturnal/noxcturnal-darwin-arm64@npm:0.1.14"
-  conditions: os=darwin & cpu=arm64
-  languageName: node
-  linkType: hard
-
 "@noxcturnal/noxcturnal-darwin-arm64@npm:0.2.2":
   version: 0.2.2
   resolution: "@noxcturnal/noxcturnal-darwin-arm64@npm:0.2.2"
   conditions: os=darwin & cpu=arm64
-  languageName: node
-  linkType: hard
-
-"@noxcturnal/noxcturnal-darwin-x64@npm:0.1.14":
-  version: 0.1.14
-  resolution: "@noxcturnal/noxcturnal-darwin-x64@npm:0.1.14"
-  conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
 
@@ -4435,24 +4337,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@noxcturnal/noxcturnal-linux-arm64-gnu@npm:0.1.14":
-  version: 0.1.14
-  resolution: "@noxcturnal/noxcturnal-linux-arm64-gnu@npm:0.1.14"
-  conditions: os=linux & cpu=arm64 & libc=glibc
-  languageName: node
-  linkType: hard
-
 "@noxcturnal/noxcturnal-linux-arm64-gnu@npm:0.2.2":
   version: 0.2.2
   resolution: "@noxcturnal/noxcturnal-linux-arm64-gnu@npm:0.2.2"
   conditions: os=linux & cpu=arm64 & libc=glibc
-  languageName: node
-  linkType: hard
-
-"@noxcturnal/noxcturnal-linux-arm64-musl@npm:0.1.14":
-  version: 0.1.14
-  resolution: "@noxcturnal/noxcturnal-linux-arm64-musl@npm:0.1.14"
-  conditions: os=linux & cpu=arm64 & libc=musl
   languageName: node
   linkType: hard
 
@@ -4463,24 +4351,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@noxcturnal/noxcturnal-linux-x64-gnu@npm:0.1.14":
-  version: 0.1.14
-  resolution: "@noxcturnal/noxcturnal-linux-x64-gnu@npm:0.1.14"
-  conditions: os=linux & cpu=x64 & libc=glibc
-  languageName: node
-  linkType: hard
-
 "@noxcturnal/noxcturnal-linux-x64-gnu@npm:0.2.2":
   version: 0.2.2
   resolution: "@noxcturnal/noxcturnal-linux-x64-gnu@npm:0.2.2"
   conditions: os=linux & cpu=x64 & libc=glibc
-  languageName: node
-  linkType: hard
-
-"@noxcturnal/noxcturnal-linux-x64-musl@npm:0.1.14":
-  version: 0.1.14
-  resolution: "@noxcturnal/noxcturnal-linux-x64-musl@npm:0.1.14"
-  conditions: os=linux & cpu=x64 & libc=musl
   languageName: node
   linkType: hard
 
@@ -4491,24 +4365,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@noxcturnal/noxcturnal-win32-arm64-msvc@npm:0.1.14":
-  version: 0.1.14
-  resolution: "@noxcturnal/noxcturnal-win32-arm64-msvc@npm:0.1.14"
-  conditions: os=win32 & cpu=arm64
-  languageName: node
-  linkType: hard
-
 "@noxcturnal/noxcturnal-win32-arm64-msvc@npm:0.2.2":
   version: 0.2.2
   resolution: "@noxcturnal/noxcturnal-win32-arm64-msvc@npm:0.2.2"
   conditions: os=win32 & cpu=arm64
-  languageName: node
-  linkType: hard
-
-"@noxcturnal/noxcturnal-win32-x64-msvc@npm:0.1.14":
-  version: 0.1.14
-  resolution: "@noxcturnal/noxcturnal-win32-x64-msvc@npm:0.1.14"
-  conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
 
@@ -16664,41 +16524,6 @@ __metadata:
   version: 0.1.2
   resolution: "normalize-range@npm:0.1.2"
   checksum: 10c0/bf39b73a63e0a42ad1a48c2bd1bda5a07ede64a7e2567307a407674e595bcff0fa0d57e8e5f1e7fa5e91000797c7615e13613227aaaa4d6d6e87f5bd5cc95de6
-  languageName: node
-  linkType: hard
-
-"noxcturnal@npm:^0.1.14":
-  version: 0.1.14
-  resolution: "noxcturnal@npm:0.1.14"
-  dependencies:
-    "@babel/code-frame": "npm:^7.20.0"
-    "@noxcturnal/noxcturnal-darwin-arm64": "npm:0.1.14"
-    "@noxcturnal/noxcturnal-darwin-x64": "npm:0.1.14"
-    "@noxcturnal/noxcturnal-linux-arm64-gnu": "npm:0.1.14"
-    "@noxcturnal/noxcturnal-linux-arm64-musl": "npm:0.1.14"
-    "@noxcturnal/noxcturnal-linux-x64-gnu": "npm:0.1.14"
-    "@noxcturnal/noxcturnal-linux-x64-musl": "npm:0.1.14"
-    "@noxcturnal/noxcturnal-win32-arm64-msvc": "npm:0.1.14"
-    "@noxcturnal/noxcturnal-win32-x64-msvc": "npm:0.1.14"
-    "@oxc-project/types": "npm:0.154.0"
-  dependenciesMeta:
-    "@noxcturnal/noxcturnal-darwin-arm64":
-      optional: true
-    "@noxcturnal/noxcturnal-darwin-x64":
-      optional: true
-    "@noxcturnal/noxcturnal-linux-arm64-gnu":
-      optional: true
-    "@noxcturnal/noxcturnal-linux-arm64-musl":
-      optional: true
-    "@noxcturnal/noxcturnal-linux-x64-gnu":
-      optional: true
-    "@noxcturnal/noxcturnal-linux-x64-musl":
-      optional: true
-    "@noxcturnal/noxcturnal-win32-arm64-msvc":
-      optional: true
-    "@noxcturnal/noxcturnal-win32-x64-msvc":
-      optional: true
-  checksum: 10c0/d3b5364969ed23a210f25e39516dc75646b7dd819e34cbb45bdce98b659a2e25e33dbd224d883f1161bf6e0144da5b2c575388c763d7f97663b80817347998f0
   languageName: node
   linkType: hard
 
