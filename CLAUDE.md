@@ -69,14 +69,14 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
 - Node.js: CI uses `lts/*` (the local shell has v26). No `engines` field is set.
 - Yarn 4.19.0 through Corepack (`packageManager` field), `nodeLinker: node-modules`.
 - Nx 24: `nx` and every `@nx/*` package. Targets are mostly inferred by plugins (§7).
-- TypeScript 7.
+- TypeScript 6 (`~6.0.3`, pinned: see §6).
   - `tsconfig.base.json` is **not strict**: `target es2015`, `moduleResolution node`, `experimentalDecorators`, `emitDecoratorMetadata`.
   - `apps/api` is non-strict and compiles to `commonjs` / `es2021`.
   - `apps/mobile` sets `strict: true`.
 - **API:** NestJS 12 (`@nestjs/platform-express`, `config`, `jwt`, `mongoose`, `swagger`), Mongoose 9, `@casl/ability` 7, `class-validator` / `class-transformer`, bcrypt, helmet, morgan, lodash, dayjs, `tipe-apa` (type guards). Built with webpack (`NxAppWebpackPlugin`, `tsc` compiler) to `dist/apps/api`.
 - **Mobile:** Expo 58, expo-router 58 (`typedRoutes`), React 19, React Native 0.88, react-native-paper 5 with `@pchmn/expo-material3-theme`, Redux Toolkit 2 / RTK Query, react-hook-form + zod 4, `validator`, `@expo/vector-icons` (MaterialCommunityIcons), `react-native-svg-transformer`, EAS (`eas.json`: `development`, `preview`, `production`).
 - **Tests:** Jest 30 (`@nx/jest`, `ts-jest` / `babel-jest`, `jest-expo` preset), `@nestjs/testing`, Testing Library (React Native), Detox 20.
-- **Lint and format:** ESLint 10 with the **legacy** `.eslintrc.json` (`@nx/enforce-module-boundaries`, `plugin:@nx/typescript`, `plugin:@nx/javascript`; mobile adds `plugin:@nx/react`). Prettier 3 (`singleQuote`, `semi`, `trailingComma: all`). EditorConfig: 2 spaces, final newline.
+- **Lint and format:** ESLint 9 (pinned: see §6) with flat config: a root `eslint.config.mjs` built on `@nx/eslint-plugin` (`@nx/enforce-module-boundaries`), extended by each project's `eslint.config.mjs`. Prettier 3 (`singleQuote`, `semi`, `trailingComma: all`). EditorConfig: 2 spaces, final newline.
 - **CI:** GitHub Actions (`.github/workflows/ci.yaml`), which only installs and runs a SonarCloud scan. Dependencies are updated by Renovate (`renovate.json`), which auto-merges minor, patch, pin and digest updates.
 
 ## 5. Project-Specific Conventions
@@ -189,12 +189,11 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
   - List filters build `new RegExp(userInput)` without escaping (500s, ReDoS).
   - Deleting a product does not cascade to its claims.
   - `api-e2e`'s only spec expects a non-existent `GET /api` → `{ message: 'Hello API' }`.
-  - **Code may lag behind the Renovate majors:**
-    - ESLint 10 no longer reads the legacy `.eslintrc.json`.
-    - `apps/mobile/src/validations/*.ts` uses the Zod 3 options `required_error` / `invalid_type_error`.
-    - Mongoose 9 typings may not match `FilterQuery` in `product.service.ts`.
-
-    If lint or build fails after `yarn install`, suspect these first. Fix the cause; don't pin back without asking.
+  - **Majors pinned by peer ranges** (commit `6cd1db9`). Don't bump them until the blockers ship support:
+    - `typescript` 6: `nx` / `@nx/*` (`^6`), `typescript-eslint` (`<6.1.0`), `ts-jest` (`<7`).
+    - `eslint` / `@eslint/js` 9: `eslint-plugin-react` (`^9.7` max).
+    - `webpack-dev-server` 5: `@nx/webpack` (`^5.0.0`).
+- Yarn holds back releases younger than 24 hours (`npmMinimalAgeGate: 1440`). A `YN0016 … quarantined` error means wait, not bypass.
 
 ## 7. Dev Commands
 
