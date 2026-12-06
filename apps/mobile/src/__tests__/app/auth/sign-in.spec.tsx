@@ -78,6 +78,23 @@ describe('SignInScreen', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
+  it('should show the API error and stay on the screen when sign-in fails', async () => {
+    mockSignIn.mockReturnValue({
+      unwrap: () =>
+        Promise.reject({
+          status: 422,
+          data: { success: false, data: { message: 'Password is wrong!' } },
+        }),
+    });
+    await render(<SignInScreen />);
+
+    await fillAndSubmit('jane@example.com', 'secret123');
+
+    expect(await screen.findByText('Password is wrong!')).toBeTruthy();
+    expect(Storage.setItem).not.toHaveBeenCalled();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
   it('should open the sign-up screen', async () => {
     await render(<SignInScreen />);
 

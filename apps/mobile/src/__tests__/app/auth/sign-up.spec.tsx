@@ -62,6 +62,26 @@ describe('SignUpScreen', () => {
     );
   });
 
+  it('should show the API error and stay on the screen when sign-up fails', async () => {
+    mockSignUp.mockReturnValue({
+      unwrap: () =>
+        Promise.reject({
+          status: 422,
+          data: { success: false, data: { message: 'User already exists!' } },
+        }),
+    });
+    await render(<SignUpScreen />);
+
+    await fireEvent.changeText(screen.getByTestId('first_name'), 'Jane');
+    await fireEvent.changeText(screen.getByTestId('email'), 'jane@example.com');
+    await fireEvent.changeText(screen.getByTestId('password'), 'secret123');
+    await submit();
+
+    expect(await screen.findByText('User already exists!')).toBeTruthy();
+    expect(Storage.setItem).not.toHaveBeenCalled();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
   it('should show validation errors and not call the API for an empty form', async () => {
     await render(<SignUpScreen />);
 

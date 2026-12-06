@@ -77,6 +77,31 @@ describe('CreateWarrantyClaimScreen', () => {
     });
   });
 
+  it('should show a network error and stay on the form when filing fails', async () => {
+    mockCreate.mockReturnValue({
+      unwrap: () =>
+        Promise.reject({
+          status: 'FETCH_ERROR',
+          error: 'Network request failed',
+        }),
+    });
+    await render(<CreateWarrantyClaimScreen />);
+
+    await fireEvent.changeText(screen.getByTestId('name'), 'Broken screen');
+    await fireEvent.changeText(
+      screen.getByTestId('description'),
+      'The screen cracked on its own.',
+    );
+    await submit();
+
+    expect(
+      await screen.findByText(
+        'Cannot reach the server. Check your connection and try again.',
+      ),
+    ).toBeTruthy();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
   it('should show validation errors and not call the API for an empty form', async () => {
     await render(<CreateWarrantyClaimScreen />);
 
