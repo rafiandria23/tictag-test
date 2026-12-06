@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
-  PureAbility,
+  Ability,
   AbilityBuilder,
   AbilityClass,
   ExtractSubjectType,
@@ -17,8 +17,8 @@ import { Action } from '../casl.constant';
 @Injectable()
 export class AbilityFactory {
   createForUser(user: AuthUser) {
-    const { can, build } = new AbilityBuilder<PureAbility<[Action, Subject]>>(
-      PureAbility as AbilityClass<AppAbility>,
+    const { can, build } = new AbilityBuilder<Ability<[Action, Subject]>>(
+      Ability as AbilityClass<AppAbility>,
     );
 
     switch (user.role) {
