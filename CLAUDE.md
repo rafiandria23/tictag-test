@@ -67,7 +67,7 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
 
 ## 4. Stack Details
 
-- Node.js: CI uses `lts/*` (the local shell has v26). No `engines` field is set.
+- Node.js 26: `.nvmrc` (`26`) pins it for CI (`node-version-file`) and local version managers; `package.json` sets `"engines": { "node": ">=26" }`.
 - Yarn 4.19.0 through Corepack (`packageManager` field), `nodeLinker: node-modules`.
 - Nx 24: `nx` and every `@nx/*` package. Targets are mostly inferred by plugins (§7).
 - TypeScript 6 (`~6.0.3`, pinned: see §6).
@@ -78,7 +78,7 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
 - **Mobile:** Expo 58, expo-router 58 (`typedRoutes`), React 19, React Native 0.88, react-native-paper 5 with `@pchmn/expo-material3-theme`, Redux Toolkit 2 / RTK Query, react-hook-form + zod 4, `validator`, `@expo/vector-icons` (MaterialCommunityIcons), `react-native-svg-transformer`, EAS (`eas.json`: `development`, `preview`, `production`).
 - **Tests:** Jest 30 (`@nx/jest`, `ts-jest` / `babel-jest`, `jest-expo` preset), `@nestjs/testing`, Testing Library (React Native), Maestro (CLI installed separately) for mobile e2e.
 - **Lint and format:** ESLint 9 (pinned: see §6) with flat config: a root `eslint.config.mjs` built on `@nx/eslint-plugin` (`@nx/enforce-module-boundaries`), extended by each project's `eslint.config.mjs`. Prettier 3 (`singleQuote`, `semi`, `trailingComma: all`). EditorConfig: 2 spaces, final newline.
-- **CI:** GitHub Actions (`.github/workflows/ci.yaml`), which only installs and runs a SonarCloud scan. Dependencies are updated by Renovate (`renovate.json`, `config:best-practices`): weekly (Monday before 6am UTC), releases at least 3 days old, weekly lockfile maintenance. It auto-merges minor, patch, pin and digest updates for packages at 1.0 or above, except the `nx` group (apply with `nx migrate`) and the `expo sdk` group (Expo, React, React Native; verify a dev build first). Majors get a `major` label; the pinned majors in §6 wait for approval on the Dependency Dashboard.
+- **CI:** GitHub Actions (`.github/workflows/ci.yaml`) on pushes to `main` and on pull requests: a `check` job (constraints, format, lint, test, API build), then a SonarCloud scan. Dependencies are updated by Renovate (`renovate.json`, `config:best-practices`): weekly (Monday before 6am UTC), releases at least 3 days old, weekly lockfile maintenance. It auto-merges minor, patch, pin and digest updates for packages at 1.0 or above, except the `nx` group (apply with `nx migrate`) and the `expo sdk` group (Expo, React, React Native; verify a dev build first). Majors get a `major` label; the pinned majors in §6 wait for approval on the Dependency Dashboard.
 
 ## 5. Project-Specific Conventions
 
@@ -95,7 +95,7 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
   - The post-install script symlinks `node_modules`.
   - Don't run them locally.
 - Nx upgrades go through `yarn nx migrate`, never a bare version bump. Keep `nx` and every `@nx/*` on the same version.
-- Keep the `@nestjs/*` packages on the same major. Keep `expo`, `expo-*`, `jest-expo`, `babel-preset-expo` and `@expo/*` on the same SDK line (58).
+- Keep the `@nestjs/*` packages on the same major. Keep `expo`, `expo-*`, `jest-expo`, `babel-preset-expo` and `@expo/*` (except `@expo/vector-icons`) on the same SDK line (58). `yarn.config.cjs` enforces all three rules: run `yarn constraints` (`--fix` repairs the Nx versions).
 - GitHub Actions `uses:` are pinned to major tags (`@v7`, `@v8`).
 
 ### Environment
@@ -237,15 +237,16 @@ Inferred targets come from the plugins in `nx.json`:
 
 Only `api:serve`, `api-e2e:e2e` and `mobile-e2e:e2e` are declared in `project.json`.
 
-**CI does not gate quality.** `.github/workflows/ci.yaml` runs on every push to every branch, but it only installs with `yarn --immutable` and runs the SonarCloud scan. Run these locally before pushing:
+CI runs every check below except API e2e, on pushes to `main` and on pull requests only, so run them locally before pushing other branches:
 
-| Check      | Command                                                                                                         |
-| ---------- | --------------------------------------------------------------------------------------------------------------- |
-| Format     | `yarn nx format:check --all`                                                                                    |
-| Lint       | `yarn nx run-many -t lint`                                                                                      |
-| Unit tests | `yarn nx run-many -t test`                                                                                      |
-| Build      | `yarn nx run-many -t build --projects=api`. There is no `typecheck` target, so the build is the API's typecheck |
-| API e2e    | MongoDB + `api:serve`, then `yarn nx run api-e2e:e2e`                                                           |
+| Check       | Command                                                                                                         |
+| ----------- | --------------------------------------------------------------------------------------------------------------- |
+| Constraints | `yarn constraints`                                                                                              |
+| Format      | `yarn nx format:check --all`                                                                                    |
+| Lint        | `yarn nx run-many -t lint`                                                                                      |
+| Unit tests  | `yarn nx run-many -t test`                                                                                      |
+| Build       | `yarn nx run-many -t build --projects=api`. There is no `typecheck` target, so the build is the API's typecheck |
+| API e2e     | MongoDB + `api:serve`, then `yarn nx run api-e2e:e2e`                                                           |
 
 ## 8. Generated Files (never edit by hand)
 
@@ -260,7 +261,7 @@ Only `api:serve`, `api-e2e:e2e` and `mobile-e2e:e2e` are declared in `project.js
 
 On top of the global definition (compiles, tests written and passing, no lint or type errors, nothing broken):
 
-- `yarn nx format:check --all`, `yarn nx run-many -t lint test` and `yarn nx run api:build` all pass. CI won't catch these for you.
+- `yarn nx format:check --all`, `yarn nx run-many -t lint test` and `yarn nx run api:build` all pass, plus `yarn constraints`. CI runs them, but only on `main` and pull requests.
 - If an API contract changed (DTO, enum, response shape, route), the mirrored mobile `interfaces/`, `constants/` and `validations/` are updated in the same change, and the Swagger decorators match.
 - New routes have an explicit access decision (`@Public()` or `PolicyGuard` + `@CheckPolicy`), plus a matching `AbilityFactory` rule.
 - Every new service method, guard, util, hook or component ships with a colocated `*.spec.ts(x)`, with all dependencies mocked.
