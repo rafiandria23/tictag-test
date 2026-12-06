@@ -20,6 +20,7 @@ const ME = {
 const mockReplace = jest.fn();
 const mockDispatch = jest.fn();
 const mockMe = jest.fn();
+let mockMeStatus: Record<string, unknown> = {};
 let mockState: { user: { me: Record<string, unknown> | null } } = {
   user: { me: null },
 };
@@ -36,7 +37,7 @@ jest.mock('../../../../hooks/store', () => ({
 
 jest.mock('../../../../services/user', () => ({
   userApi: {
-    useLazyMeQuery: () => [mockMe, { isLoading: false, isFetching: false }],
+    useLazyMeQuery: () => [mockMe, mockMeStatus],
   },
 }));
 
@@ -49,6 +50,7 @@ describe('MeTabScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockState = { user: { me: ME } };
+    mockMeStatus = { isLoading: false, isFetching: false, isError: false };
   });
 
   it('should fetch the signed-in user when the store has none', async () => {
@@ -62,6 +64,21 @@ describe('MeTabScreen', () => {
         payload: ME,
       }),
     );
+  });
+
+  it('should show an error when fetching the user fails', async () => {
+    const error = { status: 'FETCH_ERROR', error: 'Network request failed' };
+    mockState = { user: { me: null } };
+    mockMeStatus = { ...mockMeStatus, isError: true, error };
+    mockMe.mockReturnValue({ unwrap: () => Promise.reject(error) });
+    await render(<MeTabScreen />);
+
+    expect(
+      await screen.findByText(
+        'Cannot reach the server. Check your connection and try again.',
+      ),
+    ).toBeTruthy();
+    expect(mockDispatch).not.toHaveBeenCalled();
   });
 
   it('should show the user without fetching again', async () => {

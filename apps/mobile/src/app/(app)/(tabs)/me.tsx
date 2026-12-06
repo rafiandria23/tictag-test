@@ -3,13 +3,14 @@ import type { FC } from 'react';
 import { useEffect, useMemo, useCallback } from 'react';
 import { ScrollView, RefreshControl, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Avatar, Text, Button } from 'react-native-paper';
+import { Avatar, Text, Button, HelperText } from 'react-native-paper';
 
 import { AuthStorageKey } from '../../../constants/auth';
 import { useAppDispatch, useAppSelector } from '../../../hooks/store';
 import { userSlice } from '../../../stores/user';
 import { userApi } from '../../../services/user';
 import Storage from '../../../utils/storage';
+import { getErrorMessage } from '../../../utils/error';
 
 const MeTabScreen: FC = () => {
   const router = useRouter();
@@ -22,9 +23,13 @@ const MeTabScreen: FC = () => {
   }, [meStatus]);
 
   const handleFetch = useCallback(async () => {
-    const { data } = await me().unwrap();
+    try {
+      const { data } = await me().unwrap();
 
-    dispatch(userSlice.actions.setMe(data));
+      dispatch(userSlice.actions.setMe(data));
+    } catch {
+      // Shown below through meStatus.error.
+    }
   }, [dispatch, me]);
 
   const handleSignOut = useCallback(async () => {
@@ -53,6 +58,10 @@ const MeTabScreen: FC = () => {
         gap: 32,
       }}
     >
+      {meStatus.isError && (
+        <HelperText type="error">{getErrorMessage(meStatus.error)}</HelperText>
+      )}
+
       {userState.me && (
         <>
           <Avatar.Text
