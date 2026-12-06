@@ -35,7 +35,7 @@ nx run mobile:start
 
 ### Data Seeding
 
-1. Send an HTTP POST request to sign up as a staff to create an account with `staff` role.
+1. Send an HTTP POST request to sign up as a staff to create an account with `staff` role. Sign-up and sign-in allow 10 requests per minute per IP; more return 429.
 2. Send an HTTP POST request to create products.
 
 ### Create Warranty Claim

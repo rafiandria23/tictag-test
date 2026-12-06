@@ -4526,6 +4526,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@nestjs/throttler@npm:^6.8.0":
+  version: 6.8.0
+  resolution: "@nestjs/throttler@npm:6.8.0"
+  peerDependencies:
+    "@nestjs/common": ^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0
+    "@nestjs/core": ^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0
+    reflect-metadata: ^0.1.13 || ^0.2.0
+  checksum: 10c0/290144bab8aa106f5ed1c8b75a013089abaa6bb24cf98871ff55913c43380613e0b5702592fb3bd9ab73ddd6e339ab0d38f987995b851f6888d799462bef37cc
+  languageName: node
+  linkType: hard
+
 "@noble/hashes@npm:1.8.0":
   version: 1.8.0
   resolution: "@noble/hashes@npm:1.8.0"
@@ -6227,6 +6238,7 @@ __metadata:
     "@nestjs/schematics": "npm:^12.0.0"
     "@nestjs/swagger": "npm:^12.0.0"
     "@nestjs/testing": "npm:^12.0.0"
+    "@nestjs/throttler": "npm:^6.8.0"
     "@nx/eslint": "npm:24.1.1"
     "@nx/eslint-plugin": "npm:24.1.1"
     "@nx/expo": "npm:24.1.1"

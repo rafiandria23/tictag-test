@@ -1,4 +1,12 @@
-import { Controller, Post, HttpCode, HttpStatus, Body } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  HttpCode,
+  HttpStatus,
+  Body,
+  UseGuards,
+} from '@nestjs/common';
+import { ThrottlerGuard } from '@nestjs/throttler';
 import {
   ApiTags,
   ApiExtraModels,
@@ -6,6 +14,7 @@ import {
   ApiBadRequestResponse,
   ApiUnprocessableEntityResponse,
   ApiInternalServerErrorResponse,
+  ApiTooManyRequestsResponse,
   getSchemaPath,
 } from '@nestjs/swagger';
 
@@ -21,6 +30,7 @@ import { Public } from './auth.decorator';
 import { AuthService } from './auth.service';
 
 @Controller('/auth')
+@UseGuards(ThrottlerGuard)
 @ApiTags(DocsTag.Auth)
 @ApiExtraModels(
   RawSuccessTimestampDto,
@@ -28,6 +38,24 @@ import { AuthService } from './auth.service';
   ErrorMessageDto,
   AuthTokenDto,
 )
+@ApiTooManyRequestsResponse({
+  schema: {
+    allOf: [
+      {
+        $ref: getSchemaPath(RawSuccessTimestampDto),
+      },
+      {
+        type: 'object',
+        properties: {
+          data: {
+            $ref: getSchemaPath(ErrorMessageDto),
+          },
+        },
+        required: ['data'],
+      },
+    ],
+  },
+})
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 

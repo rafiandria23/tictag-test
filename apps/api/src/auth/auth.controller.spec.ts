@@ -1,6 +1,17 @@
+import type { INestApplication } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
+import { ThrottlerModule } from '@nestjs/throttler';
 
-import { AuthMetadataKey } from './auth.constant';
+import { CommonService } from '../common/common.service';
+import { ExceptionFilter } from '../common/filters/exception.filter';
+
+import {
+  AUTH_THROTTLER_OPTIONS,
+  AuthMetadataKey,
+  AuthThrottle,
+} from './auth.constant';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 
@@ -27,6 +38,7 @@ describe('AuthController', () => {
     };
 
     const module = await Test.createTestingModule({
+      imports: [ThrottlerModule.forRoot(AUTH_THROTTLER_OPTIONS)],
       controllers: [AuthController],
       providers: [{ provide: AuthService, useValue: authService }],
     }).compile();
@@ -52,4 +64,54 @@ describe('AuthController', () => {
       ).toBe(true);
     },
   );
+});
+
+describe('AuthController throttling', () => {
+  let app: INestApplication;
+  let url: string;
+
+  beforeEach(async () => {
+    const module = await Test.createTestingModule({
+      imports: [ThrottlerModule.forRoot(AUTH_THROTTLER_OPTIONS)],
+      controllers: [AuthController],
+      providers: [
+        Logger,
+        CommonService,
+        { provide: APP_FILTER, useClass: ExceptionFilter },
+        {
+          provide: AuthService,
+          useValue: { customerSignIn: jest.fn().mockResolvedValue({}) },
+        },
+      ],
+    }).compile();
+
+    app = module.createNestApplication({ logger: false });
+    await app.listen(0, '127.0.0.1');
+    url = `${await app.getUrl()}/auth/customers/sign-in`;
+  });
+
+  afterEach(async () => {
+    await app.close();
+  });
+
+  const signIn = () =>
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'jane@example.com', password: 'secret1' }),
+    });
+
+  it('should reject sign-ins over the limit with 429 in the envelope', async () => {
+    for (let attempt = 0; attempt < AuthThrottle.Limit; attempt += 1) {
+      expect((await signIn()).status).toBe(201);
+    }
+
+    const response = await signIn();
+
+    expect(response.status).toBe(429);
+    expect(await response.json()).toMatchObject({
+      success: false,
+      data: { message: 'Too many attempts! Please try again later.' },
+    });
+  });
 });

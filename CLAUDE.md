@@ -41,6 +41,7 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
   - Customers use `/products` and `/warranty-claims` (`ProductController` and `WarrantyClaimController`).
   - Customer claim reads are forced to the caller's own claims: `submitted_by = authUser.id`, set in the controller.
 - **Sign-up and sign-in are per role.** The endpoints are `/auth/staffs/*` and `/auth/customers/*`. An account of one role cannot sign in through the other role's endpoint (the API returns 422 with an empty message). The JWT payload is `{ id, role }`, signed with issuer `Tictag` and **no expiry**.
+- **The four `/auth/*` routes are rate-limited.** `AuthController` carries `@UseGuards(ThrottlerGuard)`: `AUTH_THROTTLER_OPTIONS` in `auth.constant.ts` allows `AuthThrottle.Limit` (10) requests per client IP per `AuthThrottle.Ttl` (60 s). Request 11 gets 429 `Too many attempts! Please try again later.` in the envelope. Counters live in process memory, so they reset on restart and are not shared between instances. No other route is throttled.
 - **Passwords live in their own collection.**
   - `users.password` is a unique ObjectId reference to `user_passwords.hash`.
   - A `pre('save')` hook registered in `AuthModule` (`MongooseModule.forFeatureAsync`) bcrypt-hashes `hash` at cost 10. `AuthService` stores the plain password and lets the hook hash it.
@@ -74,7 +75,7 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
   - `tsconfig.base.json` is **not strict**: `target es2015`, `moduleResolution node`, `experimentalDecorators`, `emitDecoratorMetadata`.
   - `apps/api` is non-strict and compiles to `commonjs` / `es2021`.
   - `apps/mobile` sets `strict: true`.
-- **API:** NestJS 12 (`@nestjs/platform-express`, `config`, `jwt`, `mongoose`, `swagger`), Mongoose 9, `@casl/ability` 7, `class-validator` / `class-transformer`, bcrypt, helmet, morgan, lodash, dayjs, `tipe-apa` (type guards). Built with webpack (`NxAppWebpackPlugin`, `tsc` compiler) to `dist/apps/api`.
+- **API:** NestJS 12 (`@nestjs/platform-express`, `config`, `jwt`, `mongoose`, `swagger`, plus `@nestjs/throttler` 6), Mongoose 9, `@casl/ability` 7, `class-validator` / `class-transformer`, bcrypt, helmet, morgan, lodash, dayjs, `tipe-apa` (type guards). Built with webpack (`NxAppWebpackPlugin`, `tsc` compiler) to `dist/apps/api`.
 - **Mobile:** Expo 58, expo-router 58 (`typedRoutes`), React 19, React Native 0.88, react-native-paper 5 with `@pchmn/expo-material3-theme`, Redux Toolkit 2 / RTK Query, react-hook-form + zod 4, `validator`, `@expo/vector-icons` (MaterialCommunityIcons), `react-native-svg-transformer`, EAS (`eas.json`: `development`, `preview`, `production`).
 - **Tests:** Jest 30 (`@nx/jest`, `ts-jest` / `babel-jest`, `jest-expo` preset), `@nestjs/testing`, Testing Library (React Native), Maestro (CLI installed separately) for mobile e2e.
 - **Lint and format:** ESLint 9 (pinned: see §6) with flat config: a root `eslint.config.mjs` built on `@nx/eslint-plugin` (`@nx/enforce-module-boundaries`), extended by each project's `eslint.config.mjs`. Prettier 3 (`singleQuote`, `semi`, `trailingComma: all`). EditorConfig: 2 spaces, final newline.
@@ -95,7 +96,7 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
   - The post-install script symlinks `node_modules`.
   - Don't run them locally.
 - Nx upgrades go through `yarn nx migrate`, never a bare version bump. Keep `nx` and every `@nx/*` on the same version.
-- Keep the `@nestjs/*` packages on the same major. Keep `expo`, `expo-*`, `jest-expo`, `babel-preset-expo` and `@expo/*` (except `@expo/vector-icons`) on the same SDK line (58). `yarn.config.cjs` enforces all three rules: run `yarn constraints` (`--fix` repairs the Nx versions).
+- Keep the `@nestjs/*` packages on the same major, except `@nestjs/throttler`, which is versioned independently. Keep `expo`, `expo-*`, `jest-expo`, `babel-preset-expo` and `@expo/*` (except `@expo/vector-icons`) on the same SDK line (58). `yarn.config.cjs` enforces all three rules: run `yarn constraints` (`--fix` repairs the Nx versions).
 - GitHub Actions `uses:` are pinned to major tags (`@v7`, `@v8`).
 
 ### Environment
