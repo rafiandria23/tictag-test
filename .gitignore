@@ -56,6 +56,10 @@ npm-debug.*
 web-build/
 cache/
 
+# Expo prebuild output (mobile:prebuild)
+apps/mobile/ios/
+apps/mobile/android/
+
 # Env
 .env
 .env*.local
