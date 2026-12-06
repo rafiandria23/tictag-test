@@ -4,22 +4,28 @@ import validator from 'validator';
 export const CreateWarrantyClaimValidationSchema = zod.object({
   name: zod
     .string({
-      required_error: 'Name must not be empty!',
-      invalid_type_error: 'Name is invalid!',
+      error: (issue) =>
+        issue.input === undefined
+          ? 'Name must not be empty!'
+          : 'Name is invalid!',
     })
     .trim()
     .min(2, 'Name must not be empty!'),
   description: zod
     .string({
-      required_error: 'Description must not be empty!',
-      invalid_type_error: 'Description is invalid!',
+      error: (issue) =>
+        issue.input === undefined
+          ? 'Description must not be empty!'
+          : 'Description is invalid!',
     })
     .trim()
     .min(2, 'Description is invalid!'),
   product: zod
     .string({
-      required_error: 'Product must not be empty!',
-      invalid_type_error: 'Product is invalid!',
+      error: (issue) =>
+        issue.input === undefined
+          ? 'Product must not be empty!'
+          : 'Product is invalid!',
     })
     .trim()
     .refine((value?: string) => {
