@@ -19,7 +19,6 @@
     "@nx/webpack": "*",
     "@pchmn/expo-material3-theme": "*",
     "@react-native-async-storage/async-storage": "*",
-    "@react-navigation/native": "*",
     "@reduxjs/toolkit": "*",
     "@testing-library/jest-native": "*",
     "@testing-library/react-native": "*",

@@ -4,7 +4,9 @@
     "allowSyntheticDefaultImports": true,
     "jsx": "react-native",
     "lib": ["dom", "esnext"],
-    "moduleResolution": "node",
+    // RN 0.88 publishes its types only through package.json "exports"; Expo uses the same two settings
+    "moduleResolution": "bundler",
+    "customConditions": ["react-native"],
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "strict": true,
