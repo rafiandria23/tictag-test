@@ -1,18 +1,17 @@
 import type { FC } from 'react';
 import { Tabs } from 'expo-router';
 import { BottomNavigation } from 'react-native-paper';
-import { CommonActions } from '@react-navigation/native';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 
 const TabLayout: FC = () => {
   return (
     <Tabs
-      tabBar={({ state, descriptors, navigation, insets }) => (
+      tabBar={({ state, descriptors, emitter, navigateToTab, insets }) => (
         <BottomNavigation.Bar
           navigationState={state}
           safeAreaInsets={insets}
           onTabPress={({ route, preventDefault }) => {
-            const event = navigation.emit({
+            const event = emitter.emit({
               type: 'tabPress',
               target: route.key,
               canPreventDefault: true,
@@ -21,10 +20,7 @@ const TabLayout: FC = () => {
             if (event.defaultPrevented) {
               preventDefault();
             } else {
-              navigation.dispatch({
-                ...CommonActions.navigate(route.name, route.params),
-                target: state.key,
-              });
+              navigateToTab(route.key);
             }
           }}
           renderIcon={({ route, focused, color }) => {
@@ -41,14 +37,15 @@ const TabLayout: FC = () => {
               options.tabBarLabel !== undefined
                 ? options.tabBarLabel
                 : options.title !== undefined
-                ? options.title
-                : route.name;
+                  ? options.title
+                  : route.name;
 
             return label as string;
           }}
         />
       )}
     >
+      {/* `color as string`: renderIcon above always passes Paper's string color; @expo/vector-icons types don't accept RN 0.88's ColorValue */}
       <Tabs.Screen
         name="products"
         options={{
@@ -57,7 +54,7 @@ const TabLayout: FC = () => {
             <Icon
               name={focused ? 'shopping' : 'shopping-outline'}
               size={size}
-              color={color}
+              color={color as string}
             />
           ),
         }}
@@ -71,7 +68,7 @@ const TabLayout: FC = () => {
             <Icon
               name={focused ? 'note' : 'note-outline'}
               size={size}
-              color={color}
+              color={color as string}
             />
           ),
         }}
@@ -85,7 +82,7 @@ const TabLayout: FC = () => {
             <Icon
               name={focused ? 'account-circle' : 'account-circle-outline'}
               size={size}
-              color={color}
+              color={color as string}
             />
           ),
         }}

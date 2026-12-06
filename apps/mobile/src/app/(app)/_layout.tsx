@@ -38,7 +38,7 @@ const AppLayout: FC = () => {
       <Stack.Screen
         name="products/[id]"
         options={{
-          headerBackTitleVisible: false,
+          headerBackButtonDisplayMode: 'minimal',
           title: 'Product Details',
         }}
       />
@@ -46,7 +46,7 @@ const AppLayout: FC = () => {
       <Stack.Screen
         name="warranty-claims/create"
         options={{
-          headerBackTitleVisible: false,
+          headerBackButtonDisplayMode: 'minimal',
           title: 'Claim Warranty',
         }}
       />
@@ -54,7 +54,7 @@ const AppLayout: FC = () => {
       <Stack.Screen
         name="warranty-claims/[id]"
         options={{
-          headerBackTitleVisible: false,
+          headerBackButtonDisplayMode: 'minimal',
           title: 'Warranty Claim Details',
         }}
       />

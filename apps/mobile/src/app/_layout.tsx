@@ -2,22 +2,27 @@ import type { FC } from 'react';
 import { useMemo } from 'react';
 import { useColorScheme } from 'react-native';
 import { Provider as ReduxProvider } from 'react-redux';
-import { Slot } from 'expo-router';
+import {
+  Slot,
+  DefaultTheme as NavigationLightTheme,
+  DarkTheme as NavigationDarkTheme,
+  ThemeProvider as NavigationThemeProvider,
+} from 'expo-router';
 import {
   MD3LightTheme,
   MD3DarkTheme,
   adaptNavigationTheme,
   PaperProvider,
 } from 'react-native-paper';
-import {
-  DefaultTheme as NavigationLightTheme,
-  DarkTheme as NavigationDarkTheme,
-  ThemeProvider as NavigationThemeProvider,
-} from '@react-navigation/native';
 import { useMaterial3Theme } from '@pchmn/expo-material3-theme';
 import merge from 'deepmerge';
 
 import { store } from '../stores';
+
+// shortcut: expo-router 58 types theme colors as RN 0.88 `ColorValue`, but Paper 5's adaptNavigationTheme wants strings (the values are strings); drop once Paper accepts `ColorValue`
+type StringColors<T extends { colors: object }> = T & {
+  colors: Record<keyof T['colors'], string>;
+};
 
 const RootLayout: FC = () => {
   const colorScheme = useColorScheme();
@@ -34,8 +39,12 @@ const RootLayout: FC = () => {
     };
 
     const { LightTheme, DarkTheme } = adaptNavigationTheme({
-      reactNavigationLight: NavigationLightTheme,
-      reactNavigationDark: NavigationDarkTheme,
+      reactNavigationLight: NavigationLightTheme as StringColors<
+        typeof NavigationLightTheme
+      >,
+      reactNavigationDark: NavigationDarkTheme as StringColors<
+        typeof NavigationDarkTheme
+      >,
     });
 
     const CombinedLightTheme = merge(LightTheme, CustomLightTheme);
