@@ -62,7 +62,7 @@ export class AuthGuard implements CanActivate {
       const payload = await this.jwtService.verifyAsync(accessToken);
 
       return payload;
-    } catch (err) {
+    } catch {
       throw new UnauthorizedException('You are not authorized!');
     }
   }
