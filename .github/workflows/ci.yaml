@@ -2,25 +2,72 @@ name: CI
 
 on:
   push:
-    branches:
-      - '**'
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NX_DAEMON: false
+  NX_NO_CLOUD: true
 
 jobs:
-  ci:
+  check:
+    name: Constraints, format, lint, test & build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 'lts/*'
+          node-version-file: .nvmrc
       - name: Enable Corepack
-        run: |
-          corepack enable
+        run: corepack enable
       - name: Install Dependencies
-        run: |
-          yarn --immutable
+        run: yarn install --immutable
+      # yarn.config.cjs: nx/@nx/* lockstep, NestJS major, Expo SDK line.
+      - name: Workspace Constraints
+        run: yarn constraints
+      - name: Format
+        run: yarn nx format:check --all
+      - name: Lint & Test
+        run: yarn nx run-many -t lint test
+      # No typecheck target exists; the API build is its typecheck. The mobile
+      # build is EAS (needs an Expo account), so it is not run here.
+      - name: Build API
+        run: yarn nx run api:build
+
+  sonar:
+    name: SonarCloud
+    needs: check
+    # Fork PRs get no secrets, so SONAR_TOKEN would be empty there.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # full history for blame and new-code detection
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Enable Corepack
+        run: corepack enable
+      # Installed packages let the analyzer resolve TypeScript types.
+      - name: Install Dependencies
+        run: yarn install --immutable
       - name: Analyze Code
         uses: SonarSource/sonarqube-scan-action@v8
         env:
