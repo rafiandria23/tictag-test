@@ -1,11 +1,78 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:base", ":dependencyDashboard"],
+  "extends": ["config:best-practices"],
+  "ignorePresets": ["helpers:pinGitHubActionDigests"],
+  "timezone": "UTC",
+  "schedule": ["before 6am on monday"],
   "labels": ["dependencies"],
+  "minimumReleaseAge": "3 days",
+  "internalChecksFilter": "strict",
+  "postUpdateOptions": ["yarnDedupeHighest"],
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "labels": ["dependencies", "security"]
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "automerge": true,
+    "schedule": ["before 6am on monday"]
+  },
   "packageRules": [
     {
+      "description": "Automerge non-breaking updates for stable (>=1.0) packages once CI passes",
       "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "matchCurrentVersion": "!/^[~^]?0\\./",
       "automerge": true
+    },
+    {
+      "description": "Flag major updates for manual review",
+      "matchUpdateTypes": ["major"],
+      "addLabels": ["major"]
+    },
+    {
+      "description": "apps/mobile/package.json mirrors root dependencies as \"*\" for Expo and EAS; versions live in the root manifest",
+      "matchFileNames": ["apps/mobile/package.json"],
+      "enabled": false
+    },
+    {
+      "description": "Nx updates ship code migrations; apply them manually via `nx migrate`",
+      "matchPackageNames": ["nx", "@nx/**"],
+      "groupName": "nx",
+      "automerge": false
+    },
+    {
+      "description": "Keep all NestJS packages in lockstep",
+      "matchPackageNames": ["@nestjs/**"],
+      "groupName": "nestjs"
+    },
+    {
+      "description": "Expo SDK and React Native versions are set by the SDK; CI does not build native code, so verify a dev build before merging",
+      "matchPackageNames": [
+        "expo",
+        "expo-*",
+        "@expo/**",
+        "jest-expo",
+        "babel-preset-expo",
+        "react",
+        "react-dom",
+        "react-native",
+        "react-native-*",
+        "@react-native/**",
+        "@react-native-async-storage/**"
+      ],
+      "groupName": "expo sdk",
+      "automerge": false
+    },
+    {
+      "description": "Majors blocked by peer ranges (see CLAUDE.md §6); hold them on the Dependency Dashboard until the blockers ship support",
+      "matchPackageNames": [
+        "typescript",
+        "eslint",
+        "@eslint/js",
+        "webpack-dev-server"
+      ],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
     }
   ]
 }
