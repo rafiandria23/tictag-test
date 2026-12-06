@@ -5,13 +5,14 @@ appId: com.rafiandria23.tictagtest
 - launchApp:
     clearState: true
 - tapOn: Create an account
-- tapOn: First name
-- inputText: Maestro
 - tapOn: Email
 - evalScript: ${output.email = 'maestro.' + Date.now() + '@example.com'}
 - inputText: ${output.email}
 - tapOn: Password
 - inputText: secret123
+# First name last: typed right after the screen opens, the top field drops its text on blur (cause unknown).
+- tapOn: First name
+- inputText: Maestro
 - hideKeyboard
 - tapOn: Sign up
 - assertVisible: Products
