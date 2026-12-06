@@ -13,6 +13,8 @@
     "lib": ["es2020", "dom"],
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
+    // shortcut: silences TS 6 deprecations (baseUrl, moduleResolution node); drop both before moving to TS 7
+    "ignoreDeprecations": "6.0",
     "baseUrl": ".",
     "paths": {}
   },

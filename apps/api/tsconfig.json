@@ -11,6 +11,8 @@
     }
   ],
   "compilerOptions": {
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    // TS 6 turns strict on by default; the API was written non-strict
+    "strict": false
   }
 }
