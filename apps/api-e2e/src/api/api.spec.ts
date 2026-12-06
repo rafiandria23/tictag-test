@@ -130,6 +130,15 @@ describe('API', () => {
     expect(read.status).toBe(200);
     expect(read.data.data.status).toBe('approved');
 
+    // Customers see every status by default; staff default to pending.
+    const ownList = await api.get(`${PREFIX}/warranty-claims`, auth(customer));
+    expect(ownList.status).toBe(200);
+    expect(ownList.data.metadata.total).toBe(1);
+    expect(ownList.data.data[0]).toMatchObject({
+      _id: claimId,
+      status: 'approved',
+    });
+
     const remove = await api.delete(
       `${PREFIX}/dashboard/products/${product.data.data._id}`,
       auth(staff),

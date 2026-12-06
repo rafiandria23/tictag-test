@@ -53,7 +53,7 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
 - **A claim is confirmed once.**
   - `PATCH /dashboard/warranty-claims/:id/{approve,reject}` only moves a claim out of `pending`. It sets `status`, `confirmed_by` and `confirmed_at`.
   - Any later attempt returns 422 `Warranty claim is already <status>!`.
-  - The staff claim list's `status` filter **defaults to `pending`**.
+  - The staff claim list's `status` filter **defaults to `pending`**. The customer list (`CustomerReadAllWarrantyClaimsDto`) has **no default**, so customers see every status; the mobile claim card shows it with `WarrantyClaimStatusChip`.
 - **List endpoints share one generic query engine.**
   - `ProductService.readAll` and `readAllWarrantyClaims` remove the pagination and sort keys from the DTO. Every remaining field becomes a filter: strings become case-insensitive `RegExp` built from `_.escapeRegExp(value)` (a literal substring match, never a user-supplied pattern), and the ref fields (`product`, `submitted_by`, `confirmed_by`) become `ObjectId`.
   - `countDocuments` runs in parallel with `find`, giving `metadata.total`.

@@ -5,6 +5,8 @@ import { Card, Text } from 'react-native-paper';
 
 import type { WarrantyClaim } from '../../interfaces/product';
 
+import WarrantyClaimStatusChip from './WarrantyClaimStatusChip';
+
 export interface WarrantyClaimCardProps {
   warrantyClaim: WarrantyClaim;
 }
@@ -20,6 +22,8 @@ const WarrantyClaimCard: FC<WarrantyClaimCardProps> = ({ warrantyClaim }) => {
     <Card onPress={handleDetails}>
       <Card.Title
         title={<Text variant="titleSmall">{warrantyClaim.name}</Text>}
+        right={() => <WarrantyClaimStatusChip status={warrantyClaim.status} />}
+        rightStyle={{ paddingRight: 16 }}
       />
       <Card.Content>
         <Text variant="bodySmall">{warrantyClaim.description}</Text>
