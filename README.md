@@ -1,6 +1,6 @@
 # Tictag Test
 
-[![CI](https://github.com/rafiandria23/tictag-test/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/rafiandria23/tictag-test/actions/workflows/ci.yaml)
+[![CI](https://github.com/rafiandria23/tictag-test/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rafiandria23/tictag-test/actions/workflows/ci.yml)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=rafiandria23_tictag-test&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=rafiandria23_tictag-test)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=rafiandria23_tictag-test&metric=coverage)](https://sonarcloud.io/summary/new_code?id=rafiandria23_tictag-test)
 

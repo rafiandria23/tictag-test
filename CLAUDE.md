@@ -17,7 +17,7 @@ A product warranty-claim system, built as a take-home test in an Nx monorepo. Th
 | ----------------- | ------------ | ------------------------------------------------------------------------------------------------------- |
 | `apps/api`        | `api`        | NestJS 12 REST API on Fastify 5, MongoDB through Mongoose 9, JWT auth, CASL authorization (port 3000)   |
 | `apps/mobile`     | `mobile`     | Expo 58 / React Native 0.88 customer app: expo-router, RTK Query, React Native Paper (MD3)              |
-| `apps/api-e2e`    | `api-e2e`    | Jest + axios e2e against a running API. Currently a stale scaffold (§6)                                 |
+| `apps/api-e2e`    | `api-e2e`    | Jest + axios e2e against a running API: auth, roles and the claim lifecycle. Runs in CI                 |
 | `apps/mobile-e2e` | `mobile-e2e` | Maestro flows (`flows/*.yaml`) run against an installed dev build                                       |
 | `tools/scripts`   | —            | `eas-build-pre-install.mjs` and `eas-build-post-install.mjs`, which make EAS Build work in the monorepo |
 | `graphify-out/`   | —            | Knowledge graph. Only `graph.json`, `GRAPH_REPORT.md` and `.graphify_labels.json` are committed         |
@@ -84,7 +84,12 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
 - **Mobile:** Expo 58, expo-router 58 (`typedRoutes`), React 19, React Native 0.88, react-native-paper 5 with `@pchmn/expo-material3-theme`, Redux Toolkit 2 / RTK Query, react-hook-form + zod 4, `validator`, `@expo/vector-icons` (MaterialCommunityIcons), `react-native-svg-transformer`, EAS (`eas.json`: `development`, `preview`, `production`).
 - **Tests:** Jest 30 (`@nx/jest`, `ts-jest` / `babel-jest`, `jest-expo` preset), `@nestjs/testing`, Testing Library (React Native), Maestro (CLI installed separately) for mobile e2e.
 - **Lint and format:** ESLint 9 (pinned: see §6) with flat config: a root `eslint.config.mjs` built on `@nx/eslint-plugin` (`@nx/enforce-module-boundaries`), extended by each project's `eslint.config.mjs`. Prettier 3 (`singleQuote`, `semi`, `trailingComma: all`). EditorConfig: 2 spaces, final newline.
-- **CI:** GitHub Actions (`.github/workflows/ci.yaml`) on pushes to `main` and on pull requests: a `check` job (constraints, format, lint, test with coverage, API build), then a SonarCloud scan that reads the uploaded `coverage/apps/{api,mobile}/lcov.info` (`sonar-project.properties`). Dependencies are updated by Renovate (`renovate.json`, `config:best-practices`): weekly (Monday before 6am UTC), releases at least 3 days old, weekly lockfile maintenance. It auto-merges minor, patch, pin and digest updates for packages at 1.0 or above, except the `nx` group (apply with `nx migrate`) and the `expo sdk` group (Expo, React, React Native; verify a dev build first). Majors get a `major` label; the pinned majors in §6 wait for approval on the Dependency Dashboard.
+- **CI:** GitHub Actions (`.github/workflows/ci.yml`) on pushes to `main` and on pull requests, structured like `../h3-zoom-test`. Every job starts with the composite action `.github/actions/setup` (Node from `.nvmrc`, pinned Corepack, restored Yarn and per-job Nx caches, `yarn install --immutable`). Jobs:
+  - `lint-and-typecheck`: `yarn constraints`, `format:check --all`, `run-many -t lint typecheck`.
+  - `test`: `run-many -t test --coverage`, uploading `coverage/apps/{api,mobile}/lcov.info`.
+  - `sonar` (after `test`, skipped on fork PRs): SonarCloud reads the coverage (`sonar-project.properties`).
+  - `build` (after both): `api:build`. The mobile build is EAS and does not run in CI.
+  - `e2e` (after `build`): a `mongo:8` service, the built API on `127.0.0.1:3000`, then `api-e2e:e2e --excludeTaskDependencies`. Maestro does not run in CI (it needs a simulator). Dependencies are updated by Renovate (`renovate.json`, `config:best-practices`): weekly (Monday before 6am UTC), releases at least 3 days old, weekly lockfile maintenance. It auto-merges minor, patch, pin and digest updates for packages at 1.0 or above, except the `nx` group (apply with `nx migrate`) and the `expo sdk` group (Expo, React, React Native; verify a dev build first). Majors get a `major` label; the pinned majors in §6 wait for approval on the Dependency Dashboard.
 
 ## 5. Project-Specific Conventions
 
@@ -94,7 +99,7 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
 - Run every task through an **existing** Nx target, prefixed with `yarn` (`yarn nx run api:test`). Check `yarn nx show project <name>` first.
   - Don't call raw `tsc`, `webpack`, `expo`, `jest` or `eslint`.
   - Don't add a target that duplicates an inferred one.
-  - If a target doesn't exist (no project has `typecheck`), say so instead of inventing one.
+  - If a target doesn't exist (only `mobile` has `typecheck`; the API build is the API's typecheck), say so instead of inventing one.
 - **All dependencies are declared in the root `package.json`.** `apps/mobile/package.json` repeats the packages the app uses with `"*"` versions, which the Nx Expo plugin and EAS require. When you add a mobile dependency, add it to the root with a real version **and** to `apps/mobile/package.json` as `"*"`.
 - `apps/mobile/package.json` scripts `eas-build-pre-install` and `eas-build-post-install` run `tools/scripts/*.mjs` inside EAS Build:
   - The pre-install script copies the root dependencies into the mobile manifest and copies `yarn.lock`.
@@ -102,7 +107,7 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
   - Don't run them locally.
 - Nx upgrades go through `yarn nx migrate`, never a bare version bump. Keep `nx` and every `@nx/*` on the same version.
 - Keep the `@nestjs/*` packages on the same major, except `@nestjs/throttler`, which is versioned independently. Keep `expo`, `expo-*`, `jest-expo`, `babel-preset-expo` and `@expo/*` (except `@expo/vector-icons`) on the same SDK line (58). `yarn.config.cjs` enforces all three rules: run `yarn constraints` (`--fix` repairs the Nx versions).
-- GitHub Actions `uses:` are pinned to major tags (`@v7`, `@v8`).
+- GitHub Actions `uses:` are pinned to exact release tags (`@v7.0.1`), not SHAs (Renovate ignores `helpers:pinGitHubActionDigests`) and not bare majors. Shared job setup goes in `.github/actions/setup`, not copied into each job. Check workflows with `actionlint` and `zizmor`.
 
 ### Environment
 
@@ -171,7 +176,7 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
   - **Route screens are the exception to colocation:** expo-router turns every file under `src/app/` into a route, so their specs go in `src/__tests__/app/`, mirroring the route path (`src/__tests__/app/auth/sign-in.spec.tsx`). Mock `expo-router`, the RTK Query service module and `utils/storage`.
 - Test pure logic directly. Good targets: `AbilityFactory.createForUser`, `PolicyGuard`, `AuthGuard.extractAccessToken` (through `canActivate`), the `ExceptionFilter` mapping, the filter building in `ProductService.readAll*`, and the zod schemas.
 - **e2e needs real infrastructure.**
-  - `api-e2e`: a running MongoDB plus `yarn nx run api:serve`. Its axios `baseURL` is `http://${HOST ?? 'localhost'}:${PORT ?? '3000'}`.
+  - `api-e2e`: a running MongoDB plus a running API. Its axios `baseURL` is `http://${HOST ?? '127.0.0.1'}:${PORT ?? '3000'}` (set `PORT` if your `.env.local` moves the API). Pass `--excludeTaskDependencies` when the API is already built and running. Specs sign up their own unique users; keep the sign-ups per run under the auth rate limit (10 per minute).
   - `mobile-e2e`: the Maestro CLI, a dev build installed on a simulator or emulator (`mobile:run-ios` / `mobile:run-android`), a running API and a seeded product (`README.md`). Flows target inputs by `testID`, not by label.
 
 ### Git
@@ -196,7 +201,6 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
   - JWTs never expire.
   - List filters build `new RegExp(userInput)` without escaping (500s, ReDoS).
   - Deleting a product does not cascade to its claims.
-  - `api-e2e`'s only spec expects a non-existent `GET /api` → `{ message: 'Hello API' }`.
   - **Majors pinned by peer ranges** (commit `6cd1db9`). Don't bump them until the blockers ship support:
     - `typescript` 6: `nx` / `@nx/*` (`^6`), `typescript-eslint` (`<6.1.0`), `ts-jest` (`<7`).
     - `eslint` / `@eslint/js` 9: `eslint-plugin-react` (`^9.7` max).
@@ -229,7 +233,7 @@ yarn nx affected -t lint test build
 yarn nx format:check --all            # fix with: yarn nx format:write
 
 # e2e
-yarn nx run api-e2e:e2e               # API must be running
+yarn nx run api-e2e:e2e --excludeTaskDependencies   # MongoDB + API running; PORT=4000 if .env.local sets it
 yarn nx run mobile-e2e:e2e -- -e PRODUCT_NAME="Maestro Phone"   # Maestro; dev build installed, API running
 
 yarn nx show project <name>           # real target list
@@ -243,18 +247,18 @@ Inferred targets come from the plugins in `nx.json`:
 - `@nx/eslint`: `lint`
 - `@nx/jest`: `test` (excludes `apps/api-e2e`)
 
-Only `api:serve`, `api-e2e:e2e` and `mobile-e2e:e2e` are declared in `project.json`.
+Only `api:serve`, `api-e2e:e2e`, `mobile:typecheck` and `mobile-e2e:e2e` are declared in `project.json`.
 
-CI runs every check below except API e2e, on pushes to `main` and on pull requests only, so run them locally before pushing other branches:
+CI runs every check below, on pushes to `main` and on pull requests only, so run them locally before pushing other branches:
 
-| Check       | Command                                                                                                         |
-| ----------- | --------------------------------------------------------------------------------------------------------------- |
-| Constraints | `yarn constraints`                                                                                              |
-| Format      | `yarn nx format:check --all`                                                                                    |
-| Lint        | `yarn nx run-many -t lint`                                                                                      |
-| Unit tests  | `yarn nx run-many -t test`                                                                                      |
-| Build       | `yarn nx run-many -t build --projects=api`. There is no `typecheck` target, so the build is the API's typecheck |
-| API e2e     | MongoDB + `api:serve`, then `yarn nx run api-e2e:e2e`                                                           |
+| Check       | Command                                                                                   |
+| ----------- | ----------------------------------------------------------------------------------------- |
+| Constraints | `yarn constraints`                                                                        |
+| Format      | `yarn nx format:check --all`                                                              |
+| Lint        | `yarn nx run-many -t lint typecheck`                                                      |
+| Unit tests  | `yarn nx run-many -t test`                                                                |
+| Build       | `yarn nx run api:build`. The API has no `typecheck` target, so the build is its typecheck |
+| API e2e     | MongoDB + the built API running, then `yarn nx run api-e2e:e2e --excludeTaskDependencies` |
 
 ## 8. Generated Files (never edit by hand)
 
@@ -269,7 +273,7 @@ CI runs every check below except API e2e, on pushes to `main` and on pull reques
 
 On top of the global definition (compiles, tests written and passing, no lint or type errors, nothing broken):
 
-- `yarn nx format:check --all`, `yarn nx run-many -t lint test` and `yarn nx run api:build` all pass, plus `yarn constraints`. CI runs them, but only on `main` and pull requests.
+- `yarn nx format:check --all`, `yarn nx run-many -t lint typecheck test` and `yarn nx run api:build` all pass, plus `yarn constraints` and (with MongoDB and the API running) `api-e2e`. CI runs them, but only on `main` and pull requests.
 - If an API contract changed (DTO, enum, response shape, route), the mirrored mobile `interfaces/`, `constants/` and `validations/` are updated in the same change, and the Swagger decorators match.
 - New routes have an explicit access decision (`@Public()` or `PolicyGuard` + `@CheckPolicy`), plus a matching `AbilityFactory` rule.
 - Every new service method, guard, util, hook or component ships with a colocated `*.spec.ts(x)`, with all dependencies mocked.

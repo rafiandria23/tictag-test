@@ -15,45 +15,36 @@ concurrency:
 env:
   NX_DAEMON: false
   NX_NO_CLOUD: true
-  COREPACK_ENABLE_DOWNLOAD_PROMPT: 0
 
 jobs:
-  check:
-    name: Constraints, format, lint, test & build
+  lint-and-typecheck:
+    name: Lint, typecheck & format
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-      # Node >= 25 no longer bundles Corepack, so install a pinned one; Yarn
-      # does not exist until Corepack runs (the one sanctioned npm use, see CLAUDE.md).
-      - name: Enable Corepack
-        run: |
-          npm install --global --no-audit --no-fund corepack@0.36.0
-          corepack enable
-      - name: Install Dependencies
-        run: yarn install --immutable
+      - uses: ./.github/actions/setup
       # yarn.config.cjs: nx/@nx/* lockstep, NestJS major, Expo SDK line.
-      - name: Workspace Constraints
+      - name: Workspace constraints
         run: yarn constraints
-      - name: Format
-        run: yarn nx format:check --all
-      - name: Lint
-        run: yarn nx run-many -t lint
-      - name: Test
-        run: yarn nx run-many -t test --coverage
-      # No typecheck target exists; the API build is its typecheck. The mobile
-      # build is EAS (needs an Expo account), so it is not run here.
-      - name: Build API
-        run: yarn nx run api:build
-      - name: Upload Coverage
-        uses: actions/upload-artifact@v7
+      - run: yarn nx format:check --all
+      # Only mobile has a typecheck target; the API build (below) is the API's.
+      - run: yarn nx run-many -t lint typecheck
+
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: yarn nx run-many -t test --coverage
+      - name: Upload coverage
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: coverage
           path: |
@@ -64,35 +55,81 @@ jobs:
 
   sonar:
     name: SonarCloud
-    needs: check
+    needs: test
     # Fork PRs get no secrets, so SONAR_TOKEN would be empty there.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0 # full history for blame and new-code detection
           persist-credentials: false
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-      - name: Enable Corepack
-        run: |
-          npm install --global --no-audit --no-fund corepack@0.36.0
-          corepack enable
       # Installed packages let the analyzer resolve TypeScript types.
-      - name: Install Dependencies
-        run: yarn install --immutable
+      - uses: ./.github/actions/setup
       # The artifact root is coverage/apps (common parent of the uploaded files).
-      - name: Download Coverage
-        uses: actions/download-artifact@v8
+      - name: Download coverage
+        uses: actions/download-artifact@v8.0.2
         with:
           name: coverage
           path: coverage/apps
-      - name: Analyze Code
-        uses: SonarSource/sonarqube-scan-action@v8
+      - name: Scan
+        uses: SonarSource/sonarqube-scan-action@v8.5.1
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  build:
+    name: Build
+    needs: [lint-and-typecheck, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      # The mobile build is EAS (needs an Expo account), so only the API builds here.
+      - run: yarn nx run api:build
+
+  e2e:
+    name: E2E (API)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mongo:
+        image: mongo:8
+        env:
+          MONGO_INITDB_ROOT_USERNAME: tictag
+          MONGO_INITDB_ROOT_PASSWORD: tictag
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      # Config defaults (127.0.0.1:3000, mongodb://127.0.0.1:27017, tictag/tictag) match the service.
+      DB_NAME: tictag_e2e
+      JWT_SECRET: tictag-ci
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: yarn nx run api:build
+      - name: Start API
+        run: |
+          node dist/apps/api/main.js > api.log 2>&1 &
+          curl --silent --show-error --fail --output /dev/null \
+            --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:3000/
+      # The API is already built and running, so skip the target's api:build dependency.
+      - name: API e2e
+        run: yarn nx run api-e2e:e2e --excludeTaskDependencies
+        env:
+          HOST: 127.0.0.1
+          PORT: 3000
+      - name: API logs
+        if: failure()
+        run: cat api.log
