@@ -13,6 +13,21 @@ import {
 import { AuthStorageKey } from '../constants/auth';
 import Storage from '../utils/storage';
 
+type ReadAllPage<T> = SuccessTimestamp<ReadAllMetadata, T[]>;
+
+// Next page number while fewer items are loaded than the API's total; an empty page stops the scroll.
+export const getNextReadAllPage = <T>(
+  lastPage: ReadAllPage<T>,
+  allPages: ReadAllPage<T>[],
+  lastPageParam: number,
+) => {
+  const loaded = allPages.reduce((count, page) => count + page.data.length, 0);
+
+  return lastPage.data.length > 0 && loaded < lastPage.metadata.total
+    ? lastPageParam + 1
+    : undefined;
+};
+
 export const productApi = createApi({
   reducerPath: 'productApi',
   baseQuery: fetchBaseQuery({
@@ -34,14 +49,19 @@ export const productApi = createApi({
         url: `/${id}`,
       }),
     }),
-    readAll: builder.query<
-      SuccessTimestamp<ReadAllMetadata, Product[]>,
-      ReadAllProductsPayload
+    readAll: builder.infiniteQuery<
+      ReadAllPage<Product>,
+      Omit<ReadAllProductsPayload, 'page'>,
+      number
     >({
-      query: (payload) => ({
+      infiniteQueryOptions: {
+        initialPageParam: 1,
+        getNextPageParam: getNextReadAllPage,
+      },
+      query: ({ queryArg, pageParam }) => ({
         method: 'GET',
         url: '/',
-        params: payload,
+        params: { ...queryArg, page: pageParam },
       }),
     }),
   }),
@@ -80,14 +100,19 @@ export const warrantyClaimApi = createApi({
         }),
       },
     ),
-    readAll: builder.query<
-      SuccessTimestamp<ReadAllMetadata, WarrantyClaim[]>,
-      ReadAllWarrantyClaimsPayload
+    readAll: builder.infiniteQuery<
+      ReadAllPage<WarrantyClaim>,
+      Omit<ReadAllWarrantyClaimsPayload, 'page'>,
+      number
     >({
-      query: (payload) => ({
+      infiniteQueryOptions: {
+        initialPageParam: 1,
+        getNextPageParam: getNextReadAllPage,
+      },
+      query: ({ queryArg, pageParam }) => ({
         method: 'GET',
         url: '/',
-        params: payload,
+        params: { ...queryArg, page: pageParam },
       }),
     }),
   }),
