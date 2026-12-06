@@ -1,19 +1,32 @@
 # Signs up a fresh customer and lands on the Products tab.
+# Inputs are targeted by testID: tapping a Paper label hits the field's top border and may not focus it.
 appId: com.rafiandria23.tictagtest
 ---
 - clearKeychain
 - launchApp:
     clearState: true
+# A cold Metro bundle takes longer than tapOn's default wait.
+- extendedWaitUntil:
+    visible: Create an account
+    timeout: 60000
 - tapOn: Create an account
-- tapOn: Email
+# Typing while the dev JS thread still mounts the screen can desync the controlled input.
+- waitForAnimationToEnd
+- tapOn:
+    id: first_name
+- inputText: Maestro
+- tapOn:
+    id: email
 - evalScript: ${output.email = 'maestro.' + Date.now() + '@example.com'}
 - inputText: ${output.email}
-- tapOn: Password
+- tapOn:
+    id: password
 - inputText: secret123
-# First name last: typed right after the screen opens, the top field drops its text on blur (cause unknown).
-- tapOn: First name
-- inputText: Maestro
 - hideKeyboard
 - tapOn: Sign up
+# iOS may offer to save the password over the tabs.
+- tapOn:
+    text: Not Now
+    optional: true
 - assertVisible: Products
 - assertVisible: Warranty Claims

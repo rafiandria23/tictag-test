@@ -79,6 +79,7 @@ const SignUpScreen: FC = () => {
                     ref={field.ref}
                     disabled={field.disabled}
                     label="First name"
+                    testID="first_name"
                     mode="outlined"
                     inputMode="text"
                     autoComplete="name-given"
@@ -109,6 +110,7 @@ const SignUpScreen: FC = () => {
                     ref={field.ref}
                     disabled={field.disabled}
                     label="Last Name"
+                    testID="last_name"
                     mode="outlined"
                     inputMode="text"
                     autoComplete="name-family"
@@ -138,6 +140,7 @@ const SignUpScreen: FC = () => {
                     ref={field.ref}
                     disabled={field.disabled}
                     label="Email"
+                    testID="email"
                     mode="outlined"
                     inputMode="email"
                     keyboardType="email-address"
@@ -170,6 +173,7 @@ const SignUpScreen: FC = () => {
                     ref={field.ref}
                     disabled={field.disabled}
                     label="Password"
+                    testID="password"
                     mode="outlined"
                     inputMode="text"
                     secureTextEntry

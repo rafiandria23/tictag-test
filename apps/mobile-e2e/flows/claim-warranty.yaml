@@ -10,11 +10,12 @@ env:
     element: ${PRODUCT_NAME}
 - tapOn: ${PRODUCT_NAME}
 - tapOn: Claim warranty
-- tapOn: Description
-- inputText: The screen cracked on its own.
-# Name last: typed right after the screen opens, the top field drops its text on blur (cause unknown).
-- tapOn: Name
+- tapOn:
+    id: name
 - inputText: ${output.claim}
+- tapOn:
+    id: description
+- inputText: The screen cracked on its own.
 # No hideKeyboard: on iOS its dismiss gesture lands on Submit. Submit sits above the keyboard.
 - tapOn: Submit
 # The claim card exposes one label: "<name>, <description>".

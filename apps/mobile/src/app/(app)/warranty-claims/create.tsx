@@ -88,6 +88,7 @@ const CreateWarrantyClaimScreen: FC = () => {
                   ref={field.ref}
                   disabled={field.disabled}
                   label="Name"
+                  testID="name"
                   mode="outlined"
                   inputMode="text"
                   autoFocus
@@ -116,6 +117,7 @@ const CreateWarrantyClaimScreen: FC = () => {
                   ref={field.ref}
                   disabled={field.disabled}
                   label="Description"
+                  testID="description"
                   mode="outlined"
                   inputMode="text"
                   multiline
