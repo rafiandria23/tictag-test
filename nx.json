@@ -4,7 +4,7 @@
     "default": ["{projectRoot}/**/*", "sharedGlobals"],
     "production": [
       "default",
-      "!{projectRoot}/.eslintrc.json",
+      "!{projectRoot}/eslint.config.*",
       "!{projectRoot}/eslint.config.js",
       "!{projectRoot}/**/?(*.)+(spec|test).[jt]s?(x)?(.snap)",
       "!{projectRoot}/tsconfig.spec.json",
@@ -43,6 +43,13 @@
       "exclude": ["apps/api-e2e/**/*"]
     },
     {
+      "plugin": "@nx/jest/plugin",
+      "options": {
+        "targetName": "e2e"
+      },
+      "include": ["apps/api-e2e/**/*"]
+    },
+    {
       "plugin": "@nx/detox/plugin",
       "options": {
         "buildTargetName": "build",
@@ -58,5 +65,8 @@
         "previewTargetName": "preview"
       }
     }
-  ]
+  ],
+  "affected": {
+    "legacy": true
+  }
 }

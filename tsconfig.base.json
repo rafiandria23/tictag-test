@@ -16,7 +16,11 @@
     // shortcut: silences TS 6 deprecations (baseUrl, moduleResolution node); drop both before moving to TS 7
     "ignoreDeprecations": "6.0",
     "baseUrl": ".",
-    "paths": {}
+    "paths": {},
+    "strict": false,
+    "noUncheckedSideEffectImports": false,
+    "types": ["*"],
+    "esModuleInterop": false
   },
   "exclude": ["node_modules", "tmp"]
 }
