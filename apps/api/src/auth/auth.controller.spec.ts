@@ -1,6 +1,9 @@
-import type { INestApplication } from '@nestjs/common';
 import { Logger } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
+import {
+  FastifyAdapter,
+  NestFastifyApplication,
+} from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { ThrottlerModule } from '@nestjs/throttler';
 
@@ -67,7 +70,7 @@ describe('AuthController', () => {
 });
 
 describe('AuthController throttling', () => {
-  let app: INestApplication;
+  let app: NestFastifyApplication;
   let url: string;
 
   beforeEach(async () => {
@@ -85,7 +88,10 @@ describe('AuthController throttling', () => {
       ],
     }).compile();
 
-    app = module.createNestApplication({ logger: false });
+    app = module.createNestApplication<NestFastifyApplication>(
+      new FastifyAdapter(),
+      { logger: false },
+    );
     await app.listen(0, '127.0.0.1');
     url = `${await app.getUrl()}/auth/customers/sign-in`;
   });

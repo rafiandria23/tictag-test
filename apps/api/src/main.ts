@@ -1,15 +1,22 @@
 import { NestFactory } from '@nestjs/core';
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import {
+  FastifyAdapter,
+  NestFastifyApplication,
+} from '@nestjs/platform-fastify';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-import helmet from 'helmet';
-import morgan from 'morgan';
+import helmet from '@fastify/helmet';
 
 import { DocsTag } from './common/common.constant';
 import { AppModule } from './app/app.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestFastifyApplication>(
+    AppModule,
+    // Express-style routing: `/products/` matches `/products` (the mobile app sends the slash).
+    new FastifyAdapter({ routerOptions: { ignoreTrailingSlash: true } }),
+  );
 
   const configService = app.get(ConfigService);
 
@@ -32,14 +39,15 @@ async function bootstrap() {
   const apiPort = configService.get<number>('api.port');
 
   app.enableCors();
-  app.use(helmet());
-  app.use(
-    morgan('tiny', {
-      stream: {
-        write: (message) => Logger.log(message.replace('\n', '')),
-      },
-    }),
-  );
+  await app.register(helmet);
+  app
+    .getHttpAdapter()
+    .getInstance()
+    .addHook('onResponse', async (request, reply) => {
+      Logger.log(
+        `${request.method} ${request.url} ${reply.statusCode} - ${reply.elapsedTime.toFixed(3)} ms`,
+      );
+    });
 
   await app.listen(apiPort, apiHost);
 

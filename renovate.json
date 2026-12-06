@@ -69,7 +69,8 @@
         "typescript",
         "eslint",
         "@eslint/js",
-        "webpack-dev-server"
+        "webpack-dev-server",
+        "@fastify/static"
       ],
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true

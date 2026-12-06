@@ -1,4 +1,4 @@
-import { Request } from 'express';
+import { FastifyRequest } from 'fastify';
 
 import { UserRole } from '../user/user.constant';
 
@@ -7,6 +7,6 @@ export interface AuthUser {
   role: UserRole;
 }
 
-export interface AuthRequest extends Request {
+export interface AuthRequest extends FastifyRequest {
   user: AuthUser;
 }

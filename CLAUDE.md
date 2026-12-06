@@ -15,7 +15,7 @@ A product warranty-claim system, built as a take-home test in an Nx monorepo. Th
 
 | Path              | Nx project   | What it is                                                                                              |
 | ----------------- | ------------ | ------------------------------------------------------------------------------------------------------- |
-| `apps/api`        | `api`        | NestJS 12 REST API on Express, MongoDB through Mongoose 9, JWT auth, CASL authorization (port 3000)     |
+| `apps/api`        | `api`        | NestJS 12 REST API on Fastify 5, MongoDB through Mongoose 9, JWT auth, CASL authorization (port 3000)   |
 | `apps/mobile`     | `mobile`     | Expo 58 / React Native 0.88 customer app: expo-router, RTK Query, React Native Paper (MD3)              |
 | `apps/api-e2e`    | `api-e2e`    | Jest + axios e2e against a running API. Currently a stale scaffold (§6)                                 |
 | `apps/mobile-e2e` | `mobile-e2e` | Maestro flows (`flows/*.yaml`) run against an installed dev build                                       |
@@ -58,6 +58,11 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
   - `ProductService.readAll` and `readAllWarrantyClaims` remove the pagination and sort keys from the DTO. Every remaining field becomes a filter: strings become case-insensitive `RegExp`, and the ref fields (`product`, `submitted_by`, `confirmed_by`) become `ObjectId`.
   - `countDocuments` runs in parallel with `find`, giving `metadata.total`.
   - To add a filter, add a field to the DTO. Nothing else changes.
+- **The HTTP platform is Fastify** (`@nestjs/platform-fastify`), set up in `main.ts`. Don't import from `express` or add Express middleware.
+  - `FastifyAdapter` sets `routerOptions.ignoreTrailingSlash`: the mobile app requests `/products/`, and Fastify routing is otherwise strict.
+  - Security headers come from `@fastify/helmet` (`app.register`). Request logs come from an `onResponse` hook that writes `METHOD url status - ms` through Nest's `Logger`.
+  - Request types are `FastifyRequest` (`AuthRequest` extends it).
+  - Tests that start an HTTP app pass `new FastifyAdapter()` to `createNestApplication()`.
 - **Swagger UI is served at `/`**, outside the `/api/v1` global prefix. Response schemas are written by hand per handler (`allOf` + `getSchemaPath(RawSuccessTimestampDto)` + `@ApiExtraModels`). There is no generated client: the mobile app's types are maintained by hand.
 - **The mobile app is customer-only.**
   - `app/(app)/_layout.tsx` is the auth gate: if no token is in storage, it calls `router.replace('/auth/sign-in')`.
@@ -75,7 +80,7 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
   - `tsconfig.base.json` is **not strict**: `target es2015`, `moduleResolution node`, `experimentalDecorators`, `emitDecoratorMetadata`.
   - `apps/api` is non-strict and compiles to `commonjs` / `es2021`.
   - `apps/mobile` sets `strict: true`.
-- **API:** NestJS 12 (`@nestjs/platform-express`, `config`, `jwt`, `mongoose`, `swagger`, plus `@nestjs/throttler` 6), Mongoose 9, `@casl/ability` 7, `class-validator` / `class-transformer`, bcrypt, helmet, morgan, lodash, dayjs, `tipe-apa` (type guards). Built with webpack (`NxAppWebpackPlugin`, `tsc` compiler) to `dist/apps/api`.
+- **API:** NestJS 12 (`@nestjs/platform-fastify`, `config`, `jwt`, `mongoose`, `swagger`, plus `@nestjs/throttler` 6) on Fastify 5 (`@fastify/helmet`, `@fastify/static` for Swagger UI), Mongoose 9, `@casl/ability` 7, `class-validator` / `class-transformer`, bcrypt, lodash, dayjs, `tipe-apa` (type guards). Built with webpack (`NxAppWebpackPlugin`, `tsc` compiler) to `dist/apps/api`.
 - **Mobile:** Expo 58, expo-router 58 (`typedRoutes`), React 19, React Native 0.88, react-native-paper 5 with `@pchmn/expo-material3-theme`, Redux Toolkit 2 / RTK Query, react-hook-form + zod 4, `validator`, `@expo/vector-icons` (MaterialCommunityIcons), `react-native-svg-transformer`, EAS (`eas.json`: `development`, `preview`, `production`).
 - **Tests:** Jest 30 (`@nx/jest`, `ts-jest` / `babel-jest`, `jest-expo` preset), `@nestjs/testing`, Testing Library (React Native), Maestro (CLI installed separately) for mobile e2e.
 - **Lint and format:** ESLint 9 (pinned: see §6) with flat config: a root `eslint.config.mjs` built on `@nx/eslint-plugin` (`@nx/enforce-module-boundaries`), extended by each project's `eslint.config.mjs`. Prettier 3 (`singleQuote`, `semi`, `trailingComma: all`). EditorConfig: 2 spaces, final newline.
@@ -196,6 +201,7 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
     - `typescript` 6: `nx` / `@nx/*` (`^6`), `typescript-eslint` (`<6.1.0`), `ts-jest` (`<7`).
     - `eslint` / `@eslint/js` 9: `eslint-plugin-react` (`^9.7` max).
     - `webpack-dev-server` 5: `@nx/webpack` (`^5.0.0`).
+    - `@fastify/static` 10: `@nestjs/swagger` (`^10.0.0` max).
 - Yarn holds back releases younger than 24 hours (`npmMinimalAgeGate: 1440`). A `YN0016 … quarantined` error means wait, not bypass.
 
 ## 7. Dev Commands
