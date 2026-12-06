@@ -91,7 +91,7 @@ const WarrantyClaimsTabScreen: FC = () => {
       ListFooterComponent={
         (readAllPayload.page as number) > 1 && isLoading ? (
           <ActivityIndicator />
-        ) : null
+        ) : undefined
       }
       contentContainerStyle={{
         padding: 16,
