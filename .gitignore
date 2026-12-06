@@ -56,8 +56,6 @@ npm-debug.*
 web-build/
 cache/
 
-apps/mobile-e2e/artifacts
-
 # Env
 .env
 .env*.local
