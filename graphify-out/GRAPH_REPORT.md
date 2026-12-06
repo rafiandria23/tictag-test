@@ -1,7 +1,7 @@
 # Graph Report - tictag-test  (2026-12-07)
 
 ## Corpus Check
-- 252 files · ~102,763 words
+- 252 files · ~102,940 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: (none) 8, .toml 3, .example 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 209,573 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `20dbdd37`
+- Built from commit: `3cd90857`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -245,16 +245,16 @@
 10. `3. Architecture Decisions` - 19 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `3. Architecture Decisions` --references--> `CaslSubject`  [INFERRED]
-  AGENTS.md → apps/api/src/casl/casl.constant.ts
-- `3. Architecture Decisions` --references--> `CaslSubject`  [INFERRED]
-  CLAUDE.md → apps/api/src/casl/casl.constant.ts
-- `API (`apps/api`)` --references--> `Subject`  [INFERRED]
-  AGENTS.md → apps/api/src/casl/casl.interface.ts
-- `API (`apps/api`)` --references--> `Subject`  [INFERRED]
-  CLAUDE.md → apps/api/src/casl/casl.interface.ts
-- `API (`apps/api`)` --references--> `AbilityFactory`  [INFERRED]
-  AGENTS.md → apps/api/src/casl/factories/ability.factory.ts
+- `3. Architecture Decisions` --references--> `ProductService`  [INFERRED]
+  AGENTS.md → apps/api/src/product/product.service.ts
+- `3. Architecture Decisions` --references--> `ProductService`  [INFERRED]
+  CLAUDE.md → apps/api/src/product/product.service.ts
+- `3. Architecture Decisions` --references--> `AuthController`  [INFERRED]
+  AGENTS.md → apps/api/src/auth/auth.controller.ts
+- `3. Architecture Decisions` --references--> `AuthGuard`  [INFERRED]
+  AGENTS.md → apps/api/src/auth/auth.guard.ts
+- `3. Architecture Decisions` --references--> `AuthRequest`  [INFERRED]
+  AGENTS.md → apps/api/src/auth/auth.interface.ts
 
 ## Import Cycles
 - None detected.
@@ -841,7 +841,7 @@ Nodes (4): on, pull_request, push, branches
   apps/mobile/assets/favicon.png · relation: semantically_similar_to
 
 ## Knowledge Gaps
-- **63 isolated node(s):** `Create`, `Read`, `Update`, `Dashboard`, `Auth` (+58 more)
+- **63 isolated node(s):** `Auth`, `Dashboard`, `Product`, `User`, `CreatedAt` (+58 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1337 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **83 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -849,17 +849,17 @@ Nodes (4): on, pull_request, push, branches
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `@nestjs/common` connect `@nestjs/common` to `Root Runtime Dependencies`, `UserRole`, `package.json`, `dashboard.controller.ts`, `CommonService`, `product.service.ts`, `auth.controller.spec.ts`, `warranty-claim.controller.spec.ts`?**
-  _High betweenness centrality (0.011) - this node is a cross-community bridge._
-- **What connects `Create`, `Read`, `Update` to the rest of the system?**
+  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+- **What connects `Auth`, `Dashboard`, `Product` to the rest of the system?**
   _63 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Root Runtime Dependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.03225806451612903 - nodes in this community are weakly interconnected._
-- **Why does `dependencies` connect `Root Runtime Dependencies` to `dayjs@^1.11.18`, `package.json`, `validator@^13.15.15`, `expo-splash-screen@^58.0.0`, `expo-system-ui@^58.0.7`, `@nestjs/common`, `lodash@^4.17.21`, `expo-build-properties@^58.0.0`, `react-dom@^19.1.1`, `zod@^4.1.5`, `react-hook-form@^7.62.0`, `@react-native-async-storage/async-storage@^3.0.0`, `api.spec.ts`?**
-  _High betweenness centrality (0.009) - this node is a cross-community bridge._
+- **Why does `devDependencies` connect `devDependencies` to `webpack-dev-server@^5.2.1`, `@types/node@^26.0.0`, `Mobile Metro Bundler`, `package.json`, `eslint@^9.39.5`, `@nestjs/schematics@^12.0.0`, `eslint.config.mjs`, `@nx/workspace@24.1.1`, `react-test-renderer@^19.1.1`, `@swc-node/register@1.12.1`, `@testing-library/jest-dom@^8.0.0`, `eslint-plugin-react-hooks@^7.0.0`, `typescript-eslint@^8.58.0`, `@typescript-eslint/eslint-plugin@8.74.0`, `@nx/js@24.1.1`?**
+  _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **Should `devDependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.034482758620689655 - nodes in this community are weakly interconnected._
-- **Should `DashboardController` be split into smaller, more focused modules?**
-  _Cohesion score 0.10530612244897959 - nodes in this community are weakly interconnected._
+- **Why does `@nestjs/swagger` connect `dashboard.controller.ts` to `Root Runtime Dependencies`, `UserRole`, `package.json`, `@nestjs/common`, `product.service.ts`?**
+  _High betweenness centrality (0.009) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
