@@ -5,6 +5,12 @@ export enum Action {
   Delete = 'delete',
 }
 
+// Subjects that are not schema classes.
+export enum CaslSubject {
+  // The staff-only `/dashboard/*` routes.
+  Dashboard = 'Dashboard',
+}
+
 export enum CaslMetadataKey {
   CheckPolicy = 'casl_check_policy',
 }

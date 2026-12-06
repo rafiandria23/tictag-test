@@ -66,6 +66,18 @@ describe('API', () => {
     expect(res.data.success).toBe(false);
   });
 
+  it.each(['/dashboard/products', '/dashboard/warranty-claims'])(
+    'should forbid customers from reading staff route %s',
+    async (path) => {
+      const token = await signUp('customers');
+
+      const res = await api.get(`${PREFIX}${path}`, auth(token));
+
+      expect(res.status).toBe(403);
+      expect(res.data.success).toBe(false);
+    },
+  );
+
   it('should take a warranty claim from filing to approval once', async () => {
     const staff = await signUp('staffs');
     const customer = await signUp('customers');

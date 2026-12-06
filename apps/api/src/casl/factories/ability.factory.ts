@@ -12,7 +12,7 @@ import { Product } from '../../product/schemas/product.schema';
 import { WarrantyClaim } from '../../product/schemas/warranty-claim.schema';
 
 import { Subject, AppAbility } from '../casl.interface';
-import { Action } from '../casl.constant';
+import { Action, CaslSubject } from '../casl.constant';
 
 @Injectable()
 export class AbilityFactory {
@@ -28,6 +28,7 @@ export class AbilityFactory {
           Product,
         );
         can([Action.Read, Action.Update], WarrantyClaim);
+        can(Action.Read, CaslSubject.Dashboard);
         break;
 
       case UserRole.Customer:

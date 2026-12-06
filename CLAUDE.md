@@ -29,15 +29,15 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
 - **Authentication is global and opt-out.** `AuthGuard` is registered as `APP_GUARD`, so every route requires `Authorization: Bearer <jwt>`. Mark a route with `@Public()` to skip it (metadata key `auth_public`). The guard puts `{ id, role }` (`AuthUser`) on `request.user`. Handlers read it with the `@Auth()` param decorator.
 - **Authorization is CASL, applied per controller.** Put `@UseGuards(PolicyGuard)` on the controller and `@CheckPolicy((ability) => ability.can(Action.X, Subject))` on each handler. `AbilityFactory.createForUser()` builds the ability from the role:
 
-  | Role (`UserRole`)                      | `Product`                    | `WarrantyClaim` |
-  | -------------------------------------- | ---------------------------- | --------------- |
-  | `staff`                                | create, read, update, delete | read, update    |
-  | `customer` (also the `default` branch) | read                         | create, read    |
+  | Role (`UserRole`)                      | `Product`                    | `WarrantyClaim` | `CaslSubject.Dashboard` |
+  | -------------------------------------- | ---------------------------- | --------------- | ----------------------- |
+  | `staff`                                | create, read, update, delete | read, update    | read                    |
+  | `customer` (also the `default` branch) | read                         | create, read    | —                       |
 
-  CASL subjects are the Mongoose schema classes themselves (`Product`, `WarrantyClaim`), plus `'all'`. A handler without `@CheckPolicy` passes. With several handlers, all must pass, otherwise the guard throws `ForbiddenException`.
+  CASL subjects are the Mongoose schema classes themselves (`Product`, `WarrantyClaim`), string subjects from the `CaslSubject` enum (`casl.constant.ts`), and `'all'`. `PolicyGuard` merges `@CheckPolicy` handlers from the controller class and the route handler; all must pass, otherwise it throws `ForbiddenException`. A route with no policy at either level passes.
 
 - **Staff and customer routes live on separate controllers.**
-  - Staff use `/dashboard/*` (`DashboardController` → `DashboardService` → `ProductService`).
+  - Staff use `/dashboard/*` (`DashboardController` → `DashboardService` → `ProductService`). The class-level `@CheckPolicy(ability => ability.can(Action.Read, CaslSubject.Dashboard))` keeps customers out of every dashboard route, including reads their `Product` / `WarrantyClaim` rules would allow. Keep it there: without it, customers could list every customer's claims.
   - Customers use `/products` and `/warranty-claims` (`ProductController` and `WarrantyClaimController`).
   - Customer claim reads are forced to the caller's own claims: `submitted_by = authUser.id`, set in the controller.
 - **Sign-up and sign-in are per role.** The endpoints are `/auth/staffs/*` and `/auth/customers/*`. An account of one role cannot sign in through the other role's endpoint (the API returns 422 with an empty message). The JWT payload is `{ id, role }`, signed with issuer `Tictag` and **no expiry**.

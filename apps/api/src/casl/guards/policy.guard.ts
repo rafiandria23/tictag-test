@@ -33,12 +33,14 @@ export class PolicyGuard implements CanActivate {
   canActivate(
     context: ExecutionContext,
   ): boolean | Promise<boolean> | Observable<boolean> {
-    const policyHandlers = _.defaultTo(
-      this.reflector.get<PolicyHandler[]>(
-        CaslMetadataKey.CheckPolicy,
-        context.getHandler(),
+    // Controller-level policies apply to every handler, on top of the handler's own.
+    const policyHandlers = _.flatten(
+      _.compact(
+        this.reflector.getAll<PolicyHandler[][]>(CaslMetadataKey.CheckPolicy, [
+          context.getClass(),
+          context.getHandler(),
+        ]),
       ),
-      [],
     );
 
     const { user } = context.switchToHttp().getRequest<AuthRequest>();

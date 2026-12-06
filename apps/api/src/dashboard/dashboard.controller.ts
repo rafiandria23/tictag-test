@@ -31,7 +31,7 @@ import { RawSuccessTimestampDto } from '../common/dtos/raw-success-timestamp.dto
 import { ReadAllMetadataDto } from '../common/dtos/read-all-metadata.dto';
 import { ValidationErrorDto } from '../common/dtos/validation-error.dto';
 import { ErrorMessageDto } from '../common/dtos/error-message.dto';
-import { Action } from '../casl/casl.constant';
+import { Action, CaslSubject } from '../casl/casl.constant';
 import { CheckPolicy } from '../casl/casl.decorator';
 import { PolicyGuard } from '../casl/guards/policy.guard';
 import { AuthUser } from '../auth/auth.interface';
@@ -51,6 +51,8 @@ import { DashboardService } from './dashboard.service';
 
 @Controller('/dashboard')
 @UseGuards(PolicyGuard)
+// Staff only: customers may read products and claims, but only through their own routes.
+@CheckPolicy((ability) => ability.can(Action.Read, CaslSubject.Dashboard))
 @ApiTags(DocsTag.Dashboard)
 @ApiBearerAuth()
 @ApiExtraModels(

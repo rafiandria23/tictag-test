@@ -2,7 +2,7 @@ import { UserRole } from '../../user/user.constant';
 import { Product } from '../../product/schemas/product.schema';
 import { WarrantyClaim } from '../../product/schemas/warranty-claim.schema';
 
-import { Action } from '../casl.constant';
+import { Action, CaslSubject } from '../casl.constant';
 import { AbilityFactory } from './ability.factory';
 
 describe('AbilityFactory', () => {
@@ -27,6 +27,7 @@ describe('AbilityFactory', () => {
       expect(ability.can(Action.Update, WarrantyClaim)).toBe(true);
       expect(ability.can(Action.Create, WarrantyClaim)).toBe(false);
       expect(ability.can(Action.Delete, WarrantyClaim)).toBe(false);
+      expect(ability.can(Action.Read, CaslSubject.Dashboard)).toBe(true);
     });
 
     it('should let customers read products and create/read claims', () => {
@@ -43,6 +44,7 @@ describe('AbilityFactory', () => {
       expect(ability.can(Action.Read, WarrantyClaim)).toBe(true);
       expect(ability.can(Action.Update, WarrantyClaim)).toBe(false);
       expect(ability.can(Action.Delete, WarrantyClaim)).toBe(false);
+      expect(ability.can(Action.Read, CaslSubject.Dashboard)).toBe(false);
     });
 
     it('should fall back to customer rules for an unknown role', () => {
@@ -55,6 +57,7 @@ describe('AbilityFactory', () => {
       expect(ability.can(Action.Create, Product)).toBe(false);
       expect(ability.can(Action.Create, WarrantyClaim)).toBe(true);
       expect(ability.can(Action.Update, WarrantyClaim)).toBe(false);
+      expect(ability.can(Action.Read, CaslSubject.Dashboard)).toBe(false);
     });
 
     it('should detect the subject type from a class instance', () => {
