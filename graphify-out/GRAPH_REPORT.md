@@ -1,7 +1,7 @@
 # Graph Report - tictag-test  (2026-12-06)
 
 ## Corpus Check
-- 239 files · ~96,541 words
+- 239 files · ~96,610 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 13 file(s) not represented in the graph (top: (none) 7, .toml 3, .example 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 209,573 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `74e40270`
+- Built from commit: `207c1b77`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -757,7 +757,7 @@ Nodes (4): React Router 7 — Keep ALL scripts, Redundant npm Scripts After Impo
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `@nestjs/common` connect `product.service.ts` to `Root Runtime Dependencies`, `Auth Constants & Decorators`, `package.json`, `CASL Actions & Abilities`, `auth.service.ts`, `app.module.ts`, `auth.decorator.ts`?**
-  _High betweenness centrality (0.021) - this node is a cross-community bridge._
+  _High betweenness centrality (0.022) - this node is a cross-community bridge._
 - **What connects `Min`, `Public`, `Create` to the rest of the system?**
   _62 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Root Runtime Dependencies` be split into smaller, more focused modules?**
