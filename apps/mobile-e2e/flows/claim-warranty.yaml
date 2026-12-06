@@ -6,9 +6,10 @@ env:
 ---
 - runFlow: sign-up.yaml
 - evalScript: ${output.claim = 'Broken screen ' + Date.now()}
+# Below the first card, iOS exposes only the card label "<name>, <description>", so match a prefix.
 - scrollUntilVisible:
-    element: ${PRODUCT_NAME}
-- tapOn: ${PRODUCT_NAME}
+    element: ${PRODUCT_NAME}.*
+- tapOn: ${PRODUCT_NAME}.*
 - tapOn: Claim warranty
 - tapOn:
     id: name
