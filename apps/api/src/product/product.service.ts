@@ -1,7 +1,7 @@
 import _ from 'lodash';
 import { Injectable, UnprocessableEntityException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types, FilterQuery } from 'mongoose';
+import { Model, Types, QueryFilter } from 'mongoose';
 import dayjs from 'dayjs';
 
 import { PaginationDto } from '../common/dtos/pagination.dto';
@@ -43,7 +43,7 @@ export class ProductService {
   }
 
   public async readAll(queries: ReadAllProductsDto) {
-    const filters: FilterQuery<Product> = {};
+    const filters: QueryFilter<Product> = {};
 
     const candidates = _.omit(queries, [
       ..._.keys(new PaginationDto()),
@@ -177,7 +177,7 @@ export class ProductService {
   }
 
   public async readAllWarrantyClaims(queries: ReadAllWarrantyClaimsDto) {
-    const filters: FilterQuery<WarrantyClaim> = {};
+    const filters: QueryFilter<WarrantyClaim> = {};
 
     const candidates = _.omit(queries, [
       ..._.keys(new PaginationDto()),
@@ -193,7 +193,7 @@ export class ProductService {
           filters,
           candidateKey,
           refCandidateKeys.includes(candidateKey)
-            ? new Types.ObjectId(candidateValue)
+            ? new Types.ObjectId(candidateValue as string)
             : new RegExp(candidateValue as string, 'i'),
         );
       });

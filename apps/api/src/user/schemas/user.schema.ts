@@ -2,10 +2,7 @@ import _ from 'lodash';
 import { Schema, SchemaFactory, Prop } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
 
-import {
-  UserPassword,
-  UserPasswordDocument,
-} from '../../auth/schemas/user-password.schema';
+import { UserPassword } from '../../auth/schemas/user-password.schema';
 
 import { UserRole } from '../user.constant';
 
@@ -49,7 +46,7 @@ export class User {
     required: true,
     unique: true,
   })
-  password: UserPasswordDocument;
+  password: Types.ObjectId;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

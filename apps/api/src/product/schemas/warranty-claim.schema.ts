@@ -2,10 +2,10 @@ import _ from 'lodash';
 import { Schema, SchemaFactory, Prop } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
 
-import { User, UserDocument } from '../../user/schemas/user.schema';
+import { User } from '../../user/schemas/user.schema';
 
 import { WarrantyClaimStatus } from '../product.constant';
-import { Product, ProductDocument } from './product.schema';
+import { Product } from './product.schema';
 
 export type WarrantyClaimDocument = HydratedDocument<WarrantyClaim>;
 
@@ -32,7 +32,7 @@ export class WarrantyClaim {
     ref: Product.name,
     required: true,
   })
-  product: ProductDocument;
+  product: Types.ObjectId;
 
   @Prop({
     type: String,
@@ -47,7 +47,7 @@ export class WarrantyClaim {
     ref: User.name,
     required: true,
   })
-  submitted_by: UserDocument;
+  submitted_by: Types.ObjectId;
 
   @Prop({
     type: Types.ObjectId,
@@ -55,7 +55,7 @@ export class WarrantyClaim {
     required: false,
     default: null,
   })
-  confirmed_by: UserDocument | null;
+  confirmed_by: Types.ObjectId | null;
 
   @Prop({
     type: Date,

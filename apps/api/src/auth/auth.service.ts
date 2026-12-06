@@ -65,7 +65,7 @@ export class AuthService {
   private async signIn(payload: UserSignInDto, role: UserRole) {
     const existingUser = await this.userService
       .readByEmail(payload.email)
-      .populate('password')
+      .populate<{ password: UserPassword }>('password')
       .lean()
       .exec();
 
