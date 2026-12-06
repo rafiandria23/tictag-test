@@ -5,6 +5,6 @@ export interface AuthToken {
 }
 
 export interface SignUpPayload extends Pick<User, 'first_name' | 'email'> {
-  last_name: string;
+  last_name?: string;
   password: string;
 }

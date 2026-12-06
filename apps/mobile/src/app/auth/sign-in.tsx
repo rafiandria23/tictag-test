@@ -127,7 +127,7 @@ const SignInScreen: FC = () => {
                     onBlur={field.onBlur}
                     onChangeText={field.onChange}
                     error={!!fieldState.error}
-                    onSubmitEditing={form.handleSubmit(handleSignIn)}
+                    onSubmitEditing={() => form.handleSubmit(handleSignIn)()}
                   />
 
                   <HelperText type="error">
@@ -147,7 +147,7 @@ const SignInScreen: FC = () => {
               mode="contained"
               disabled={signInStatus.isLoading}
               loading={signInStatus.isLoading}
-              onPress={form.handleSubmit(handleSignIn)}
+              onPress={() => form.handleSubmit(handleSignIn)()}
             >
               Sign in
             </Button>

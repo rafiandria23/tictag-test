@@ -141,7 +141,7 @@ const CreateWarrantyClaimScreen: FC = () => {
           mode="contained"
           disabled={createStatus.isLoading}
           loading={createStatus.isLoading}
-          onPress={form.handleSubmit(handleCreate)}
+          onPress={() => form.handleSubmit(handleCreate)()}
         >
           Submit
         </Button>
