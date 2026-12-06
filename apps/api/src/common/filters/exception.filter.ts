@@ -36,11 +36,13 @@ export class ExceptionFilter implements NestExceptionFilter<
     );
 
     if (exception instanceof HttpException) {
+      const response = exception.getResponse();
+
       errStatus = exception.getStatus();
-      errData = _.get(
-        _.omit(exception.getResponse() as object, ['statusCode', 'error']),
-        'message',
-      );
+      // Built-in exceptions respond with { statusCode, message, error }; others (e.g. ThrottlerException) with a string.
+      errData = isString(response)
+        ? response
+        : _.get(_.omit(response, ['statusCode', 'error']), 'message');
     } else {
       this.logger.error(exception.message, exception.stack, exception.name);
     }

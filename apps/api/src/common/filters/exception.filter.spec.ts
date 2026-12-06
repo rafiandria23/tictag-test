@@ -2,6 +2,7 @@ import { HttpAdapterHost } from '@nestjs/core';
 import {
   ArgumentsHost,
   BadRequestException,
+  HttpException,
   HttpStatus,
   Logger,
   UnprocessableEntityException,
@@ -60,6 +61,22 @@ describe('ExceptionFilter', () => {
       HttpStatus.UNPROCESSABLE_ENTITY,
     );
     expect(logger.error).not.toHaveBeenCalled();
+  });
+
+  it('should wrap an HttpException with a string response', () => {
+    filter.catch(
+      new HttpException('Too many attempts!', HttpStatus.TOO_MANY_REQUESTS),
+      host,
+    );
+
+    expect(reply).toHaveBeenCalledWith(
+      response,
+      expect.objectContaining({
+        success: false,
+        data: { message: 'Too many attempts!' },
+      }),
+      HttpStatus.TOO_MANY_REQUESTS,
+    );
   });
 
   it('should pass a validation error array through as data', () => {
