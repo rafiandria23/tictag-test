@@ -78,13 +78,13 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
 - **Mobile:** Expo 58, expo-router 58 (`typedRoutes`), React 19, React Native 0.88, react-native-paper 5 with `@pchmn/expo-material3-theme`, Redux Toolkit 2 / RTK Query, react-hook-form + zod 4, `validator`, `@expo/vector-icons` (MaterialCommunityIcons), `react-native-svg-transformer`, EAS (`eas.json`: `development`, `preview`, `production`).
 - **Tests:** Jest 30 (`@nx/jest`, `ts-jest` / `babel-jest`, `jest-expo` preset), `@nestjs/testing`, Testing Library (React Native), Maestro (CLI installed separately) for mobile e2e.
 - **Lint and format:** ESLint 9 (pinned: see §6) with flat config: a root `eslint.config.mjs` built on `@nx/eslint-plugin` (`@nx/enforce-module-boundaries`), extended by each project's `eslint.config.mjs`. Prettier 3 (`singleQuote`, `semi`, `trailingComma: all`). EditorConfig: 2 spaces, final newline.
-- **CI:** GitHub Actions (`.github/workflows/ci.yaml`) on pushes to `main` and on pull requests: a `check` job (constraints, format, lint, test, API build), then a SonarCloud scan. Dependencies are updated by Renovate (`renovate.json`, `config:best-practices`): weekly (Monday before 6am UTC), releases at least 3 days old, weekly lockfile maintenance. It auto-merges minor, patch, pin and digest updates for packages at 1.0 or above, except the `nx` group (apply with `nx migrate`) and the `expo sdk` group (Expo, React, React Native; verify a dev build first). Majors get a `major` label; the pinned majors in §6 wait for approval on the Dependency Dashboard.
+- **CI:** GitHub Actions (`.github/workflows/ci.yaml`) on pushes to `main` and on pull requests: a `check` job (constraints, format, lint, test with coverage, API build), then a SonarCloud scan that reads the uploaded `coverage/apps/{api,mobile}/lcov.info` (`sonar-project.properties`). Dependencies are updated by Renovate (`renovate.json`, `config:best-practices`): weekly (Monday before 6am UTC), releases at least 3 days old, weekly lockfile maintenance. It auto-merges minor, patch, pin and digest updates for packages at 1.0 or above, except the `nx` group (apply with `nx migrate`) and the `expo sdk` group (Expo, React, React Native; verify a dev build first). Majors get a `major` label; the pinned majors in §6 wait for approval on the Dependency Dashboard.
 
 ## 5. Project-Specific Conventions
 
 ### Workspace & tooling
 
-- Yarn only. Never use `npm`, `npx` or `pnpm`. `opencode.json` starts the Nx MCP with `npx nx mcp`; that is the only exception.
+- Yarn only. Never use `npm`, `npx` or `pnpm`. Two exceptions: `opencode.json` starts the Nx MCP with `npx nx mcp`, and CI installs a pinned Corepack with `npm install --global corepack@<version>` (Node 25+ no longer bundles it, and Yarn doesn't exist until Corepack runs).
 - Run every task through an **existing** Nx target, prefixed with `yarn` (`yarn nx run api:test`). Check `yarn nx show project <name>` first.
   - Don't call raw `tsc`, `webpack`, `expo`, `jest` or `eslint`.
   - Don't add a target that duplicates an inferred one.
@@ -182,7 +182,7 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
 - **NEVER change an API enum, field name or response shape on one side only.** Update `apps/api` and the mirrored `apps/mobile/src/{interfaces,constants,validations}` together.
 - **NEVER camelCase the wire contract or Mongo fields.**
 - **NEVER commit secrets** or real `.env*` files. `SONAR_TOKEN` exists only as a GitHub Actions secret. The `JWT_SECRET` fallback `'tictag'` is for local development only.
-- **NEVER use npm, npx or pnpm.**
+- **NEVER use npm, npx or pnpm** (except the two cases in §5).
 - Don't add a second UI kit, path aliases, or `function`-style components to `apps/mobile`.
 - Don't change authentication (token expiry, refresh, roles) or the claim lifecycle without a `spec.md`. These are architectural changes.
 - Known debts. Don't copy these patterns, and fix them only when the task covers them:
