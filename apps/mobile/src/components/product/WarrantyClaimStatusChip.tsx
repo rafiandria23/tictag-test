@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import type { FC } from 'react';
-import { Chip, MD3Colors } from 'react-native-paper';
+import { Chip } from 'react-native-paper';
 
 import { WarrantyClaimStatus } from '../../constants/product';
 

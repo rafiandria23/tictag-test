@@ -1,9 +1,10 @@
 import type { FC } from 'react';
-import { useState, useCallback, useEffect } from 'react';
+import { useCallback } from 'react';
 import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { useRouter, useLocalSearchParams, Redirect } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { skipToken } from '@reduxjs/toolkit/query/react';
 import { TextInput, HelperText, Button } from 'react-native-paper';
 
 import type {
@@ -18,8 +19,13 @@ import ProductCard from '../../../components/product/ProductCard';
 const CreateWarrantyClaimScreen: FC = () => {
   const router = useRouter();
   const { product } = useLocalSearchParams<{ product?: Product['_id'] }>();
-  const [chosenProduct, setChosenProduct] = useState<Product | null>(null);
-  const [readProductById] = productApi.useLazyReadByIdQuery();
+  const chosenProductStatus = productApi.useReadByIdQuery(
+    product ?? skipToken,
+    {
+      refetchOnMountOrArgChange: true,
+    },
+  );
+  const chosenProduct = chosenProductStatus.data?.data ?? null;
   const [create, createStatus] = warrantyClaimApi.useCreateMutation();
   const form = useForm<CreateWarrantyClaimPayload>({
     mode: 'onSubmit',
@@ -31,12 +37,6 @@ const CreateWarrantyClaimScreen: FC = () => {
     },
   });
 
-  const handleFetchProduct = useCallback(async () => {
-    const { data } = await readProductById(product as string).unwrap();
-
-    setChosenProduct(data);
-  }, [readProductById, product]);
-
   const handleCreate = useCallback<
     (payload: CreateWarrantyClaimPayload) => Promise<void>
   >(
@@ -47,14 +47,6 @@ const CreateWarrantyClaimScreen: FC = () => {
     },
     [create, router],
   );
-
-  useEffect(() => {
-    if (product && !chosenProduct) {
-      handleFetchProduct();
-    }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   if (!product) {
     return <Redirect href="/products" />;
@@ -75,6 +67,10 @@ const CreateWarrantyClaimScreen: FC = () => {
           gap: 32,
         }}
       >
+        <HelperText type="error" visible={chosenProductStatus.isError}>
+          Could not load the product.
+        </HelperText>
+
         {chosenProduct && <ProductCard product={chosenProduct} />}
 
         <View

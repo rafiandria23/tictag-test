@@ -1,8 +1,8 @@
 import type { FC } from 'react';
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useCallback } from 'react';
 import { ScrollView, RefreshControl } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { Text, Divider, Button } from 'react-native-paper';
+import { Text, Divider, Button, HelperText } from 'react-native-paper';
 
 import type { Product } from '../../../interfaces/product';
 import { productApi } from '../../../services/product';
@@ -10,18 +10,13 @@ import { productApi } from '../../../services/product';
 const ProductDetailsScreen: FC = () => {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: Product['_id'] }>();
-  const [product, setProduct] = useState<Product | null>(null);
-  const [readById, readByIdStatus] = productApi.useLazyReadByIdQuery();
-
-  const isLoading = useMemo(() => {
-    return readByIdStatus.isLoading || readByIdStatus.isFetching;
-  }, [readByIdStatus]);
-
-  const handleFetch = useCallback(async () => {
-    const { data } = await readById(id).unwrap();
-
-    setProduct(data);
-  }, [readById, id, setProduct]);
+  const { data, isFetching, isError, refetch } = productApi.useReadByIdQuery(
+    id,
+    {
+      refetchOnMountOrArgChange: true,
+    },
+  );
+  const product = data?.data ?? null;
 
   const handleWarrantyClaim = useCallback(() => {
     router.push({
@@ -32,14 +27,6 @@ const ProductDetailsScreen: FC = () => {
     });
   }, [router, product]);
 
-  useEffect(() => {
-    if (!product) {
-      handleFetch();
-    }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   return (
     <ScrollView
       contentContainerStyle={{
@@ -48,9 +35,18 @@ const ProductDetailsScreen: FC = () => {
         gap: 32,
       }}
       refreshControl={
-        <RefreshControl refreshing={isLoading} onRefresh={handleFetch} />
+        <RefreshControl
+          refreshing={isFetching}
+          onRefresh={() => {
+            refetch();
+          }}
+        />
       }
     >
+      <HelperText type="error" visible={isError}>
+        Could not load the product. Pull down to retry.
+      </HelperText>
+
       {product && (
         <>
           <Text variant="titleMedium">{product.name}</Text>
