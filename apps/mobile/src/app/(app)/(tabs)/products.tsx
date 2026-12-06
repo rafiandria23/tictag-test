@@ -35,6 +35,7 @@ const ProductsTabScreen: FC = () => {
 
   return (
     <FlatList
+      testID="products-list"
       data={products}
       keyExtractor={(product) => product._id}
       onEndReached={() => {

@@ -35,6 +35,7 @@ const WarrantyClaimsTabScreen: FC = () => {
 
   return (
     <FlatList
+      testID="warranty-claims-list"
       data={warrantyClaims}
       keyExtractor={(warrantyClaim) => warrantyClaim._id}
       onEndReached={() => {
