@@ -5,3 +5,10 @@
 /.nx/workspace-data
 
 .nx/self-healing
+
+# Generated: graphify update, Expo, Nx AI agent skills
+/graphify-out
+/apps/mobile/expo-env.d.ts
+/.agents/skills
+/.github/skills
+/.opencode/skills

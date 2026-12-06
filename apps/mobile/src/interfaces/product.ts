@@ -23,7 +23,9 @@ export interface WarrantyClaim {
   updated_at: Timestamp;
 }
 
-export interface CreateWarrantyClaimPayload
-  extends Pick<WarrantyClaim, 'name' | 'description'> {
+export interface CreateWarrantyClaimPayload extends Pick<
+  WarrantyClaim,
+  'name' | 'description'
+> {
   product: Product['_id'];
 }

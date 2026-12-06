@@ -6,10 +6,8 @@ import { AuthMetadataKey } from './auth.constant';
 
 export const Public = () => SetMetadata(AuthMetadataKey.Public, true);
 
-export const Auth = createParamDecorator<unknown, AuthUser>(
-  (__, context) => {
-    const request = context.switchToHttp().getRequest<AuthRequest>();
+export const Auth = createParamDecorator<unknown, AuthUser>((__, context) => {
+  const request = context.switchToHttp().getRequest<AuthRequest>();
 
-    return _.get(request, 'user');
-  },
-);
+  return _.get(request, 'user');
+});

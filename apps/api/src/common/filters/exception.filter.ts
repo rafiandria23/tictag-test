@@ -13,9 +13,9 @@ import { isString } from 'tipe-apa';
 import { CommonService } from '../common.service';
 
 @Catch()
-export class ExceptionFilter
-  implements NestExceptionFilter<HttpException | Error>
-{
+export class ExceptionFilter implements NestExceptionFilter<
+  HttpException | Error
+> {
   constructor(
     private readonly logger: Logger,
     private readonly httpAdapterHost: HttpAdapterHost,

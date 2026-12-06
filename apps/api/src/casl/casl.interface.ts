@@ -6,8 +6,7 @@ import { WarrantyClaim } from '../product/schemas/warranty-claim.schema';
 import { Action } from './casl.constant';
 
 export type Subject =
-  | InferSubjects<typeof Product | typeof WarrantyClaim>
-  | 'all';
+  InferSubjects<typeof Product | typeof WarrantyClaim> | 'all';
 
 export type AppAbility = Ability<[Action, Subject]>;
 
