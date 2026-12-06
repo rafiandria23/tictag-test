@@ -1,17 +1,17 @@
 # Graph Report - tictag-test  (2026-12-06)
 
 ## Corpus Check
-- 241 files · ~92,043 words
+- 239 files · ~96,541 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 14 file(s) not represented in the graph (top: (none) 8, .toml 3, .example 2)
+- Unclassified: 13 file(s) not represented in the graph (top: (none) 7, .toml 3, .example 2)
 
 ## Summary
-- 2223 nodes · 3367 edges · 211 communities (123 shown, 88 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 135 edges (avg confidence: 0.91)
+- 2240 nodes · 3534 edges · 209 communities (124 shown, 85 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 137 edges (avg confidence: 0.91)
 - Token cost: 209,573 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b7eba3bf`
+- Built from commit: `74e40270`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,9 +20,9 @@
 - devDependencies
 - Dashboard Staff Endpoints
 - Auth Sign-In/Sign-Up Flow
-- Sorting & Pagination DTOs
+- product.service.ts
 - Auth Constants & Decorators
-- Warranty Claim Creation DTO
+- CreateWarrantyClaimDto
 - Mobile Claims & Products Tabs
 - compilerOptions
 - package.json
@@ -30,8 +30,8 @@
 - Expo App Config
 - Common Issues
 - auth.service.ts
-- Mobile Product Screens
-- Dashboard & Product Services
+- ref_react
+- ProductService
 - API Nx Project
 - Mobile Auth Storage
 - app.module.ts
@@ -39,19 +39,19 @@
 - Common Issues
 - Mobile Sign-In/Sign-Up Screens
 - .agents/skills/monitor-ci/scripts/ci-poll-decide.mjs
-- Mobile Product Components
+- WarrantyClaimStatusChip.tsx
 - GitHub Actions CI
 - mobile/package.json
 - dependencies
 - README Domain Concepts
 - Base TS Config
 - API E2E Nx Project
-- API Unit Tests
+- index.ts
 - Next.js
 - .github/skills/monitor-ci/scripts/ci-poll-decide.mjs
 - Project: Tictag Test
 - Next.js
-- Pagination Size Limits
+- ReadAllWarrantyClaimsDto
 - api/tsconfig.json
 - API Webpack Build
 - Mobile Metro Bundler
@@ -60,20 +60,20 @@
 - Monitor CI Command
 - Monitor CI Command
 - Mobile E2E Nx Project
-- Mobile E2E TS Config
-- Mobile E2E TS Settings
+- Project: Tictag Test
+- interfaces/product.ts
 - API E2E TS Config
 - API E2E Spec TS Config
 - Monitor CI Command
 - Monitor CI Command
-- Mobile Nx Project
+- mobile/project.json
 - Nx Workspace Config
 - Renovate Config
-- Auth Guard
-- API E2E Axios Tests
+- auth.decorator.ts
+- validations/product.ts
 - Splash Screen Asset
-- Mobile Detox E2E
-- create.tsx
+- claim-warranty.yaml
+- services/product.ts
 - EAS Build Scripts
 - Jest Preset
 - PR Template
@@ -86,10 +86,10 @@
 - Mobile Dep: expo-build-properties
 - Mobile Dep: expo-constants
 - Nx Workspace Exploration
-- Mobile Dep: expo-secure-store
+- expo@*
 - Nx Workspace Exploration
 - Mobile Dep: expo-status-bar
-- Mobile Dep: apps_mobile_package_dependencies_expo_vector_icons
+- @expo/vector-icons@*
 - Mobile Dep: jest-expo
 - Nx Workspace Exploration
 - Status Handling by Code
@@ -97,19 +97,19 @@
 - Mobile Dep: node-fetch
 - Mobile Dep: apps_mobile_package_dependencies_nx_devkit
 - Mobile Dep: apps_mobile_package_dependencies_nx_eslint
-- Mobile Dep: apps_mobile_package_dependencies_nx_jest
+- expo-splash-screen@*
 - Mobile Dep: apps_mobile_package_dependencies_nx_react
 - Jest
 - Status Handling by Code
-- Mobile Dep: apps_mobile_package_dependencies_pchmn_expo_material3_theme
+- lodash@*
 - Mobile Dep: react-native
 - Nx cache investigator
 - Jest
 - Mobile Dep: react-native-screens
-- Mobile Dep: react-native-svg
+- @nx/web@*
 - Mobile Dep: react-native-svg-transformer
 - Status Handling by Code
-- Mobile Dep: apps_mobile_package_dependencies_react_navigation_native
+- @nx/webpack@*
 - Mobile Dep: react-redux
 - Nx cache investigator
 - Mobile Dep: apps_mobile_package_dependencies_testing_library_jest_native
@@ -118,13 +118,13 @@
 - Mobile Dep: validator
 - Mobile Dep: zod
 - Babel Root Config
-- Root Dep: deepmerge
+- @react-native-async-storage/async-storage@*
 - Jest
 - Root Dep: package_dependencies_expo_metro_runtime
 - Nx Cloud API
 - Nx Cloud API
-- Root Dep: react-dom
-- Root Dep: react-hook-form
+- react-native-web@*
+- @reduxjs/toolkit@*
 - Nx Cloud API
 - Root Dep: eslint-config-prettier
 - Root Dep: eslint-plugin-jsx-a11y
@@ -132,14 +132,14 @@
 - Steps
 - Steps
 - Steps
-- Root Dep: jest-environment-jsdom
+- expo-build-properties@^58.0.0
 - eslint.config.mjs
 - Link Workspace Packages
 - Link Workspace Packages
 - Link Workspace Packages
 - .agents/skills/monitor-ci/scripts/ci-state-update.mjs
-- Root Dep: package_devdependencies_testing_library_jest_dom
-- Root Dep: package_devdependencies_testing_library_jest_native
+- expo-constants@^58.0.0
+- expo-status-bar@^58.0.0
 - .github/skills/monitor-ci/scripts/ci-state-update.mjs
 - .opencode/skills/monitor-ci/scripts/ci-state-update.mjs
 - ESLint
@@ -169,8 +169,8 @@
 - TanStack Start (Vite-Based)
 - React-Specific
 - .agents/skills/nx-run-tasks/SKILL.md
-- sign-up.dto.ts
-- WarrantyClaimSortProperty
+- @nestjs/platform-express@^12.0.0
+- @pchmn/expo-material3-theme@^1.3.2
 - Nx Cloud CI failure review
 - TanStack Start (Vite-Based)
 - React-Specific
@@ -191,44 +191,42 @@
 - @expo/metro@*
 - expo-router@*
 - expo-system-ui@*
-- fs-extra@*
+- react-native@^0.88.0
 - @hookform/resolvers@*
 - @nx/js@*
-- react@*
-- react-dom@*
+- react-native-svg-transformer@^1.5.1
+- tslib@^2.8.1
 - react-hook-form@*
-- tslib@*
+- validator@^13.15.15
 - .github/skills/nx-import/references/GRADLE.md
 - .github/skills/nx-plugins/SKILL.md
 - .opencode/skills/nx-import/references/GRADLE.md
 - .opencode/skills/nx-plugins/SKILL.md
-- expo@58.1.1
-- expo-linking@^58.0.0
-- @expo/metro@^58.1.0
-- react-native-screens@^4.15.4
-- tipe-apa
-- babel-jest@^30.1.2
+- zod@^4.1.5
+- eslint@^9.39.5
+- @expo/cli@58.1.23
+- jest@^30.1.2
+- @nx/webpack@24.1.1
+- prettier@^3.6.2
 - babel-preset-expo@58.0.28
 - eslint-plugin-import@^2.32.0
-- @nx/eslint@24.1.1
-- @nx/expo
-- @swc/helpers@0.5.24
-- @swc-node/register@1.12.1
+- ts-jest@^29.4.1
+- typescript-eslint@^8.58.0
+- @typescript-eslint/parser@8.74.0
+- webpack-dev-server@^5.2.1
 - @types/express@^5.0.6
-- @types/node@^26.0.0
-- webpack@^5.113.0
 
 ## God Nodes (most connected - your core abstractions)
-1. `@nestjs/swagger` - 30 edges
-2. `@nestjs/common` - 26 edges
-3. `ProductService` - 22 edges
-4. `CommonService` - 21 edges
-5. `DashboardController` - 20 edges
-6. `compilerOptions` - 20 edges
-7. `CheckPolicy()` - 18 edges
-8. `DashboardService` - 18 edges
-9. `Common Issues` - 18 edges
-10. `Common Issues` - 18 edges
+1. `@nestjs/common` - 36 edges
+2. `@nestjs/swagger` - 30 edges
+3. `CommonService` - 28 edges
+4. `UserRole` - 26 edges
+5. `ProductService` - 25 edges
+6. `DashboardController` - 20 edges
+7. `compilerOptions` - 20 edges
+8. `DashboardService` - 19 edges
+9. `CheckPolicy()` - 18 edges
+10. `AbilityFactory` - 18 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `3. Architecture Decisions` --references--> `AuthGuard`  [INFERRED]
@@ -248,79 +246,79 @@
 ## Hyperedges (group relationships)
 - **Warranty Claim Lifecycle (seed, claim, approve/reject)** — readme_staff_role, readme_product, readme_customer_role, readme_warranty_claim, readme_claim_approval, readme_mobile_app [EXTRACTED 1.00]
 
-## Communities (211 total, 88 thin omitted)
+## Communities (209 total, 85 thin omitted)
 
 ### Community 0 - "Root Runtime Dependencies"
 Cohesion: 0.03
-Nodes (61): dependencies, @casl/ability@^7.0.0, class-transformer@^0.5.1, class-validator@^0.15.0, expo-build-properties@^58.0.0, expo-router@58.0.34, expo-secure-store@58.0.3, expo-splash-screen@^58.0.0 (+53 more)
+Nodes (60): dependencies, axios@^1.11.0, bcrypt@^6.0.0, @casl/ability@^7.0.0, class-transformer@^0.5.1, class-validator@^0.15.0, deepmerge@^4.3.1, expo@58.1.1 (+52 more)
 
 ### Community 1 - "devDependencies"
 Cohesion: 0.04
-Nodes (53): devDependencies, eslint@^9.39.5, @eslint/js@^9.39.5, eslint-plugin-react-hooks@^7.0.0, @expo/cli@58.1.23, jest@^30.1.2, jest-environment-node@^30.1.2, @nestjs/schematics@^12.0.0 (+45 more)
+Nodes (54): devDependencies, babel-jest@^30.1.2, eslint-plugin-react-hooks@^7.0.0, jest-circus@^30.1.2, jest-environment-node@^30.1.2, jest-expo@58.0.16, @nestjs/schematics@^12.0.0, @nestjs/testing@^12.0.0 (+46 more)
 
 ### Community 2 - "Dashboard Staff Endpoints"
-Cohesion: 0.09
-Nodes (4): CheckPolicy(), DashboardController, ReadProductByIdDto, ReadWarrantyClaimByIdDto
+Cohesion: 0.07
+Nodes (6): Auth, Delete, CheckPolicy(), DashboardController, ReadProductByIdDto, ReadWarrantyClaimByIdDto
 
 ### Community 3 - "Auth Sign-In/Sign-Up Flow"
 Cohesion: 0.10
-Nodes (5): AuthController, AuthService, UserSignInDto, UserSignUpDto, CreateUserDto
+Nodes (6): AuthController, Public(), AuthService, UserSignInDto, UserSignUpDto, CreateUserDto
 
-### Community 4 - "Sorting & Pagination DTOs"
-Cohesion: 0.06
-Nodes (27): PaginationPage, Min, SortDirection, Asc, Desc, SortDto, CreateProductDto, ReadAllProductsDto (+19 more)
+### Community 4 - "product.service.ts"
+Cohesion: 0.10
+Nodes (26): SortDirection, Asc, Desc, CommonService, CreateProductDto, UpdateProductDto, ProductSortProperty, CreatedAt (+18 more)
 
 ### Community 5 - "Auth Constants & Decorators"
-Cohesion: 0.13
-Nodes (16): AuthTokenDto, DocsTag, Auth, Dashboard, Product, User, ErrorMessageDto, RawSuccessTimestampDto (+8 more)
-
-### Community 6 - "Warranty Claim Creation DTO"
-Cohesion: 0.08
-Nodes (3): Auth, CreateWarrantyClaimDto, WarrantyClaimController
+Cohesion: 0.11
+Nodes (20): AuthTokenDto, DocsTag, Auth, Dashboard, Product, User, PaginationPage, Min (+12 more)
 
 ### Community 7 - "Mobile Claims & Products Tabs"
-Cohesion: 0.21
-Nodes (12): SortDirection, Asc, Desc, ProductSortProperty, CreatedAt, Id, Name, UpdatedAt (+4 more)
+Cohesion: 0.29
+Nodes (7): SortDirection, Asc, Desc, PaginationPayload, SortPayload, SuccessTimestamp, ReadAllWarrantyClaimsPayload
 
 ### Community 8 - "compilerOptions"
-Cohesion: 0.20
-Nodes (10): compilerOptions, allowSyntheticDefaultImports, declaration, ignoreDeprecations, jsx, lib, moduleResolution, resolveJsonModule (+2 more)
+Cohesion: 0.18
+Nodes (11): compilerOptions, allowSyntheticDefaultImports, customConditions, declaration, ignoreDeprecations, jsx, lib, moduleResolution (+3 more)
 
 ### Community 9 - "package.json"
 Cohesion: 0.06
-Nodes (33): dayjs@^1.11.18, expo-constants@^58.0.0, @pchmn/expo-material3-theme@^1.3.2, jest-circus@^30.1.2, jest-expo@58.0.16, prettier@^3.6.2, react-test-renderer@^19.1.1, test-renderer@^1.3.2 (+25 more)
+Nodes (33): dayjs@^1.11.18, lodash@^4.17.21, react-hook-form@^7.62.0, react-native-svg@^15.12.1, @eslint/js@^9.39.5, jest-environment-jsdom@^30.1.2, @nx/nest@24.1.1, @swc/helpers@0.5.24 (+25 more)
 
 ### Community 10 - "CASL Actions & Abilities"
-Cohesion: 0.10
-Nodes (18): Action, Create, Delete, Read, Update, CaslMetadataKey, CheckPolicy, AppAbility (+10 more)
+Cohesion: 0.11
+Nodes (22): 9. Definition of Done (project-specific additions), Action, Create, Read, Update, CaslMetadataKey, CheckPolicy, AppAbility (+14 more)
 
 ### Community 11 - "Expo App Config"
 Cohesion: 0.07
-Nodes (26): backgroundColor, foregroundImage, adaptiveIcon, typedRoutes, expo, android, assetBundlePatterns, experiments (+18 more)
+Nodes (28): backgroundColor, foregroundImage, adaptiveIcon, package, typedRoutes, expo, android, assetBundlePatterns (+20 more)
 
 ### Community 12 - "Common Issues"
 Cohesion: 0.07
 Nodes (29): Application vs Library Detection, Common Issues, Dependency Version Conflicts, Directory Conventions, ESLint Config Handling, ESLint Version Pinning (Critical), Explicit Executor Path Fixups, Frontend tsconfig Base Settings (Critical) (+21 more)
 
 ### Community 13 - "auth.service.ts"
-Cohesion: 0.07
-Nodes (14): UserPassword, UserPasswordDocument, UserPasswordSchema, CommonService, User, UserDocument, UserSchema, UserController (+6 more)
+Cohesion: 0.09
+Nodes (16): Controller, UserPassword, UserPasswordDocument, UserPasswordSchema, User, UserDocument, UserSchema, UserRole (+8 more)
 
-### Community 15 - "Dashboard & Product Services"
-Cohesion: 0.10
-Nodes (11): 3. Architecture Decisions, Public(), AuthRequest, AuthUser, AuthModule, DashboardService, ProductService, UserRole (+3 more)
+### Community 14 - "ref_react"
+Cohesion: 0.19
+Nodes (3): readAllPayload, WarrantyClaimsTabScreen(), WarrantyClaimCard()
+
+### Community 15 - "ProductService"
+Cohesion: 0.06
+Nodes (14): 10. Working Rules, 3. Architecture Decisions, 6. Critical Constraints, AuthUser, AuthModule, ExceptionFilter, DashboardService, ReadAllProductsDto (+6 more)
 
 ### Community 16 - "API Nx Project"
-Cohesion: 0.11
-Nodes (18): development, production, buildTarget, name, buildTarget, runBuildTargetDependencies, buildTarget, projectType (+10 more)
+Cohesion: 0.08
+Nodes (23): development, production, buildTarget, NODE_OPTIONS, TS_NODE_COMPILER_OPTIONS, name, buildTarget, env (+15 more)
 
 ### Community 17 - "Mobile Auth Storage"
-Cohesion: 0.12
-Nodes (19): Mobile (`apps/mobile`), MeTabScreen(), AuthStorageKey, AccessToken, useAppDispatch(), useAppSelector, ReadAllMetadata, SuccessTimestamp (+11 more)
+Cohesion: 0.18
+Nodes (13): Mobile (`apps/mobile`), MeTabScreen(), AuthStorageKey, AccessToken, useAppDispatch(), useAppSelector, ReadAllMetadata, RootState (+5 more)
 
 ### Community 18 - "app.module.ts"
-Cohesion: 0.13
-Nodes (13): AppModule, CaslModule, CommonModule, DashboardModule, ProductModule, UserModule, @nestjs/jwt@^12.0.0, @nestjs/mongoose@^12.0.0 (+5 more)
+Cohesion: 0.15
+Nodes (8): AppModule, CaslModule, CommonModule, DashboardModule, ProductModule, ProductSchema, WarrantyClaimSchema, @nestjs/config
 
 ### Community 19 - "Common Issues"
 Cohesion: 0.07
@@ -331,16 +329,16 @@ Cohesion: 0.07
 Nodes (29): Application vs Library Detection, Common Issues, Dependency Version Conflicts, Directory Conventions, ESLint Config Handling, ESLint Version Pinning (Critical), Explicit Executor Path Fixups, Frontend tsconfig Base Settings (Critical) (+21 more)
 
 ### Community 21 - "Mobile Sign-In/Sign-Up Screens"
-Cohesion: 0.26
+Cohesion: 0.23
 Nodes (6): AuthToken, SignUpPayload, authApi, SignInPayload, SignInValidationSchema, SignUpValidationSchema
 
 ### Community 22 - ".agents/skills/monitor-ci/scripts/ci-poll-decide.mjs"
 Cohesion: 0.10
 Nodes (24): args, backoff(), buildOutput(), categorizeTasks(), classify(), elapsedArg, envRerunCount, expectedSha (+16 more)
 
-### Community 23 - "Mobile Product Components"
-Cohesion: 0.22
-Nodes (11): WarrantyClaimsTabScreen(), WarrantyClaimCard(), WarrantyClaimCardProps, WarrantyClaimStatusChipProps, WarrantyClaimStatus, Approved, Pending, Rejected (+3 more)
+### Community 23 - "WarrantyClaimStatusChip.tsx"
+Cohesion: 0.12
+Nodes (16): WarrantyClaimStatusChipProps, ProductSortProperty, CreatedAt, Id, Name, UpdatedAt, WarrantyClaimSortProperty, ConfirmedAt (+8 more)
 
 ### Community 24 - "GitHub Actions CI"
 Cohesion: 0.12
@@ -348,11 +346,11 @@ Nodes (15): runs-on, steps, SONAR_TOKEN, jobs, ci, name, on, push (+7 more)
 
 ### Community 25 - "mobile/package.json"
 Cohesion: 0.13
-Nodes (14): expo@*, expo-splash-screen@*, lodash@*, @react-native-async-storage/async-storage@*, react-native-web@*, devDependencies, expo, expo-splash-screen (+6 more)
+Nodes (14): expo-secure-store@*, fs-extra@*, @pchmn/expo-material3-theme@*, react-native-paper@*, react-native-svg@*, devDependencies, expo-secure-store, @pchmn/expo-material3-theme (+6 more)
 
 ### Community 26 - "dependencies"
 Cohesion: 0.13
-Nodes (15): dependencies, chalk@*, expo-linking@*, @nx/web@*, @nx/webpack@*, react-native-paper@*, react-native-safe-area-context@*, @reduxjs/toolkit@* (+7 more)
+Nodes (15): dependencies, chalk@*, expo-linking@*, @nx/jest@*, react@*, react-dom@*, react-native-safe-area-context@*, tslib@* (+7 more)
 
 ### Community 27 - "README Domain Concepts"
 Cohesion: 0.17
@@ -366,6 +364,10 @@ Nodes (20): compilerOptions, baseUrl, declaration, emitDecoratorMetadata, esModu
 Cohesion: 0.20
 Nodes (9): dependsOn, options, implicitDependencies, name, passWithNoTests, projectType, $schema, targets (+1 more)
 
+### Community 30 - "index.ts"
+Cohesion: 0.18
+Nodes (6): StringColors, AppDispatch, UserState, store, initialState, userSlice
+
 ### Community 31 - "Next.js"
 Cohesion: 0.07
 Nodes (26): ESLint: Self-Contained `eslint-config-next`, Fix Order — Non-Nx Source (create-next-app), Fix Order — Nx Source (Subdirectory Import), Iteration Log, Mixed Next.js + Vite Coexistence, `next.config.js` Lint Warning, `next-env.d.ts`, Next.js (+18 more)
@@ -375,16 +377,16 @@ Cohesion: 0.10
 Nodes (24): args, backoff(), buildOutput(), categorizeTasks(), classify(), elapsedArg, envRerunCount, expectedSha (+16 more)
 
 ### Community 33 - "Project: Tictag Test"
-Cohesion: 0.05
-Nodes (39): 10. Working Rules, 1. Product Overview, 2. Repository Layout, 4. Stack Details, 5. Project-Specific Conventions, 6. Critical Constraints, 7. Dev Commands, 8. Generated Files (never edit by hand) (+31 more)
+Cohesion: 0.13
+Nodes (14): 1. Product Overview, 2. Repository Layout, 4. Stack Details, 5. Project-Specific Conventions, 7. Dev Commands, 8. Generated Files (never edit by hand), Environment, General Guidelines for working with Nx (+6 more)
 
 ### Community 34 - "Next.js"
 Cohesion: 0.07
 Nodes (26): ESLint: Self-Contained `eslint-config-next`, Fix Order — Non-Nx Source (create-next-app), Fix Order — Nx Source (Subdirectory Import), Iteration Log, Mixed Next.js + Vite Coexistence, `next.config.js` Lint Warning, `next-env.d.ts`, Next.js (+18 more)
 
-### Community 35 - "Pagination Size Limits"
-Cohesion: 0.17
-Nodes (8): API (`apps/api`), Subject, PaginationSize, Default, Max, Min, PaginationDto, API (`apps/api`)
+### Community 35 - "ReadAllWarrantyClaimsDto"
+Cohesion: 0.08
+Nodes (10): API (`apps/api`), Subject, PaginationSize, Default, Max, Min, PaginationDto, SortDto (+2 more)
 
 ### Community 36 - "api/tsconfig.json"
 Cohesion: 0.08
@@ -395,8 +397,8 @@ Cohesion: 0.22
 Nodes (4): { join }, { NxAppWebpackPlugin }, [workspaceRoot, projectRoot], [workspaceRoot, projectRoot]
 
 ### Community 38 - "Mobile Metro Bundler"
-Cohesion: 0.22
-Nodes (5): customConfig, defaultConfig, { getDefaultConfig }, { mergeConfig }, { withNxMetro }
+Cohesion: 0.18
+Nodes (7): customConfig, defaultConfig, { getDefaultConfig }, { mergeConfig }, { withNxMetro }, @nx/expo@24.1.1, @nx/expo
 
 ### Community 39 - ".opencode/skills/monitor-ci/scripts/ci-poll-decide.mjs"
 Cohesion: 0.10
@@ -415,16 +417,16 @@ Cohesion: 0.08
 Nodes (25): 2a. Spawn subagent (FETCH_STATUS), 2b. Run decision script, 2c. Process script output, Anti-Patterns, Architecture Overview, Configuration Defaults, Context, Default Behaviors by Status (+17 more)
 
 ### Community 43 - "Mobile E2E Nx Project"
-Cohesion: 0.25
-Nodes (7): implicitDependencies, name, projectType, $schema, sourceRoot, tags, // targets
+Cohesion: 0.15
+Nodes (12): executor, options, implicitDependencies, name, command, cwd, projectType, $schema (+4 more)
 
-### Community 44 - "Mobile E2E TS Config"
-Cohesion: 0.29
-Nodes (6): compilerOptions, ignoreDeprecations, extends, files, include, references
+### Community 44 - "Project: Tictag Test"
+Cohesion: 0.13
+Nodes (14): 1. Product Overview, 2. Repository Layout, 4. Stack Details, 5. Project-Specific Conventions, 7. Dev Commands, 8. Generated Files (never edit by hand), Environment, General Guidelines for working with Nx (+6 more)
 
-### Community 45 - "Mobile E2E TS Settings"
-Cohesion: 0.25
-Nodes (7): compilerOptions, allowJs, outDir, sourceMap, types, extends, include
+### Community 45 - "interfaces/product.ts"
+Cohesion: 0.62
+Nodes (4): WarrantyClaimCardProps, WarrantyClaim, User, Timestamp
 
 ### Community 46 - "API E2E TS Config"
 Cohesion: 0.25
@@ -442,9 +444,9 @@ Nodes (25): 2a. Spawn subagent (FETCH_STATUS), 2b. Run decision script, 2c. Proc
 Cohesion: 0.08
 Nodes (25): 2a. Spawn subagent (FETCH_STATUS), 2b. Run decision script, 2c. Process script output, Anti-Patterns, Architecture Overview, Configuration Defaults, Context, Default Behaviors by Status (+17 more)
 
-### Community 50 - "Mobile Nx Project"
-Cohesion: 0.29
-Nodes (6): name, projectType, $schema, sourceRoot, tags, // targets
+### Community 50 - "mobile/project.json"
+Cohesion: 0.11
+Nodes (17): NODE_OPTIONS, TS_NODE_COMPILER_OPTIONS, name, command, env, projectType, $schema, sourceRoot (+9 more)
 
 ### Community 51 - "Nx Workspace Config"
 Cohesion: 0.22
@@ -454,13 +456,21 @@ Nodes (8): affected, legacy, namedInputs, default, production, sharedGlobals, pl
 Cohesion: 0.29
 Nodes (6): config:base, :dependencyDashboard, extends, labels, packageRules, $schema
 
+### Community 53 - "auth.decorator.ts"
+Cohesion: 0.15
+Nodes (10): Testing, AuthMetadataKey, Public, PasswordLength, Min, AuthGuard, AuthRequest, Testing (+2 more)
+
 ### Community 55 - "Splash Screen Asset"
 Cohesion: 0.50
 Nodes (4): Mobile App Splash Screen Image, Concentric Circles on Grid Placeholder Logo, Expo Default Template Splash Asset, Minimal White Portrait Splash Design (1284x2778)
 
-### Community 57 - "create.tsx"
-Cohesion: 0.20
-Nodes (10): ProductsTabScreen(), CreateWarrantyClaimScreen(), WarrantyClaimDetailsScreen(), ProductCard(), ProductCardProps, WarrantyClaimStatusChip(), CreateWarrantyClaimPayload, Product (+2 more)
+### Community 56 - "claim-warranty.yaml"
+Cohesion: 0.50
+Nodes (3): appId, env, PRODUCT_NAME
+
+### Community 57 - "services/product.ts"
+Cohesion: 0.18
+Nodes (14): ProductsTabScreen(), readAllPayload, CreateWarrantyClaimScreen(), WarrantyClaimDetailsScreen(), ProductCard(), ProductCardProps, WarrantyClaimStatusChip(), CreateWarrantyClaimPayload (+6 more)
 
 ### Community 58 - "EAS Build Scripts"
 Cohesion: 0.67
@@ -543,8 +553,8 @@ Cohesion: 0.14
 Nodes (13): 1. Discover Available Generators, 2. Match Generator to User Request, 3. Get Generator Options, 4. Read Generator Source Code, 5. Examine Existing Patterns, 6. Dry-Run to Verify File Placement, 7. Run the Generator, 8. Modify Generated Code (If Needed) (+5 more)
 
 ### Community 118 - "eslint.config.mjs"
-Cohesion: 0.26
-Nodes (7): eslintConfig, eslintConfig, eslintConfig, eslintConfig, eslintConfig, @nx/eslint-plugin@24.1.1, @nx/eslint-plugin
+Cohesion: 0.29
+Nodes (6): eslintConfig, eslintConfig, eslintConfig, eslintConfig, @nx/eslint-plugin@24.1.1, @nx/eslint-plugin
 
 ### Community 119 - "Link Workspace Packages"
 Cohesion: 0.20
@@ -678,14 +688,6 @@ Nodes (6): React Dependencies, React ESLint Config, React-Specific, React TypeSc
 Cohesion: 0.33
 Nodes (5): Run a single task, Run multiple tasks, Run tasks for affected projects, Understand which tasks can be run, Useful flags
 
-### Community 163 - "sign-up.dto.ts"
-Cohesion: 0.40
-Nodes (4): AuthMetadataKey, Public, PasswordLength, Min
-
-### Community 164 - "WarrantyClaimSortProperty"
-Cohesion: 0.33
-Nodes (6): WarrantyClaimSortProperty, ConfirmedAt, CreatedAt, Id, Name, UpdatedAt
-
 ### Community 165 - "Nx Cloud CI failure review"
 Cohesion: 0.33
 Nodes (5): Grouping method, Next action rules, Nx Cloud CI failure review, Report format, Scope and collection
@@ -748,24 +750,24 @@ Nodes (4): React Router 7 — Keep ALL scripts, Redundant npm Scripts After Impo
 
 ## Knowledge Gaps
 - **62 isolated node(s):** `Min`, `Public`, `Create`, `Read`, `Update` (+57 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1235 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **88 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1239 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **85 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `@nestjs/common` connect `app.module.ts` to `Root Runtime Dependencies`, `Sorting & Pagination DTOs`, `Auth Constants & Decorators`, `package.json`, `CASL Actions & Abilities`, `auth.service.ts`, `Dashboard & Product Services`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
+- **Why does `@nestjs/common` connect `product.service.ts` to `Root Runtime Dependencies`, `Auth Constants & Decorators`, `package.json`, `CASL Actions & Abilities`, `auth.service.ts`, `app.module.ts`, `auth.decorator.ts`?**
+  _High betweenness centrality (0.021) - this node is a cross-community bridge._
 - **What connects `Min`, `Public`, `Create` to the rest of the system?**
   _62 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Root Runtime Dependencies` be split into smaller, more focused modules?**
-  _Cohesion score 0.03278688524590164 - nodes in this community are weakly interconnected._
-- **Why does `@react-navigation/native` connect `Mobile Dep: apps_mobile_package_dependencies_react_navigation_native` to `mobile/package.json`, `Mobile Product Screens`?**
-  _High betweenness centrality (0.020) - this node is a cross-community bridge._
+  _Cohesion score 0.03225806451612903 - nodes in this community are weakly interconnected._
+- **Why does `@nestjs/swagger` connect `Auth Constants & Decorators` to `Root Runtime Dependencies`, `package.json`, `app.module.ts`, `product.service.ts`?**
+  _High betweenness centrality (0.015) - this node is a cross-community bridge._
 - **Should `devDependencies` be split into smaller, more focused modules?**
-  _Cohesion score 0.03773584905660377 - nodes in this community are weakly interconnected._
-- **Why does `@nestjs/swagger` connect `Auth Constants & Decorators` to `Root Runtime Dependencies`, `sign-up.dto.ts`, `Sorting & Pagination DTOs`, `package.json`, `Dashboard & Product Services`, `app.module.ts`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+  _Cohesion score 0.037037037037037035 - nodes in this community are weakly interconnected._
+- **Why does `devDependencies` connect `devDependencies` to `eslint@^9.39.5`, `@expo/cli@58.1.23`, `jest@^30.1.2`, `Mobile Metro Bundler`, `package.json`, `babel-preset-expo@58.0.28`, `eslint-plugin-import@^2.32.0`, `@nx/webpack@24.1.1`, `prettier@^3.6.2`, `ts-jest@^29.4.1`, `Root Dep: eslint-config-prettier`, `Root Dep: eslint-plugin-jsx-a11y`, `Root Dep: eslint-plugin-react`, `@types/express@^5.0.6`, `typescript-eslint@^8.58.0`, `@typescript-eslint/parser@8.74.0`, `webpack-dev-server@^5.2.1`, `eslint.config.mjs`?**
+  _High betweenness centrality (0.014) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
