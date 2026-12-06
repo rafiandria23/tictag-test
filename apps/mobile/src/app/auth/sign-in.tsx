@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import {
   SafeAreaView,
   KeyboardAvoidingView,
@@ -16,10 +16,12 @@ import { AuthStorageKey } from '../../constants/auth';
 import { SignInValidationSchema } from '../../validations/auth';
 import { authApi } from '../../services/auth';
 import Storage from '../../utils/storage';
+import { getErrorMessage } from '../../utils/error';
 
 const SignInScreen: FC = () => {
   const router = useRouter();
   const [signIn, signInStatus] = authApi.useSignInMutation();
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const form = useForm<SignInPayload>({
     mode: 'onSubmit',
     resolver: zodResolver(SignInValidationSchema),
@@ -31,11 +33,17 @@ const SignInScreen: FC = () => {
 
   const handleSignIn = useCallback<(payload: SignInPayload) => Promise<void>>(
     async (payload) => {
-      const { data } = await signIn(payload).unwrap();
+      setSubmitError(null);
 
-      await Storage.setItem(AuthStorageKey.AccessToken, data.access_token);
+      try {
+        const { data } = await signIn(payload).unwrap();
 
-      router.replace('/');
+        await Storage.setItem(AuthStorageKey.AccessToken, data.access_token);
+
+        router.replace('/');
+      } catch (error) {
+        setSubmitError(getErrorMessage(error));
+      }
     },
     [signIn, router],
   );
@@ -143,6 +151,8 @@ const SignInScreen: FC = () => {
               gap: 16,
             }}
           >
+            {submitError && <HelperText type="error">{submitError}</HelperText>}
+
             <Button
               mode="contained"
               disabled={signInStatus.isLoading}

@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { useRouter, useLocalSearchParams, Redirect } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
@@ -13,6 +13,7 @@ import type {
 } from '../../../interfaces/product';
 import { CreateWarrantyClaimValidationSchema } from '../../../validations/product';
 import { productApi, warrantyClaimApi } from '../../../services/product';
+import { getErrorMessage } from '../../../utils/error';
 
 import ProductCard from '../../../components/product/ProductCard';
 
@@ -27,6 +28,7 @@ const CreateWarrantyClaimScreen: FC = () => {
   );
   const chosenProduct = chosenProductStatus.data?.data ?? null;
   const [create, createStatus] = warrantyClaimApi.useCreateMutation();
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const form = useForm<CreateWarrantyClaimPayload>({
     mode: 'onSubmit',
     resolver: zodResolver(CreateWarrantyClaimValidationSchema),
@@ -41,9 +43,15 @@ const CreateWarrantyClaimScreen: FC = () => {
     (payload: CreateWarrantyClaimPayload) => Promise<void>
   >(
     async (payload) => {
-      await create(payload).unwrap();
+      setSubmitError(null);
 
-      router.replace('/warranty-claims');
+      try {
+        await create(payload).unwrap();
+
+        router.replace('/warranty-claims');
+      } catch (error) {
+        setSubmitError(getErrorMessage(error));
+      }
     },
     [create, router],
   );
@@ -134,6 +142,8 @@ const CreateWarrantyClaimScreen: FC = () => {
             )}
           />
         </View>
+
+        {submitError && <HelperText type="error">{submitError}</HelperText>}
 
         <Button
           mode="contained"

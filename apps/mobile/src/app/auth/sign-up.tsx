@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import {
   SafeAreaView,
   KeyboardAvoidingView,
@@ -16,10 +16,12 @@ import { AuthStorageKey } from '../../constants/auth';
 import { SignUpValidationSchema } from '../../validations/auth';
 import { authApi } from '../../services/auth';
 import Storage from '../../utils/storage';
+import { getErrorMessage } from '../../utils/error';
 
 const SignUpScreen: FC = () => {
   const router = useRouter();
   const [signUp, signUpStatus] = authApi.useSignUpMutation();
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const form = useForm<SignUpPayload>({
     mode: 'onSubmit',
     resolver: zodResolver(SignUpValidationSchema),
@@ -33,11 +35,17 @@ const SignUpScreen: FC = () => {
 
   const handleSignUp = useCallback<(payload: SignUpPayload) => Promise<void>>(
     async (payload) => {
-      const { data } = await signUp(payload).unwrap();
+      setSubmitError(null);
 
-      await Storage.setItem(AuthStorageKey.AccessToken, data.access_token);
+      try {
+        const { data } = await signUp(payload).unwrap();
 
-      router.replace('/');
+        await Storage.setItem(AuthStorageKey.AccessToken, data.access_token);
+
+        router.replace('/');
+      } catch (error) {
+        setSubmitError(getErrorMessage(error));
+      }
     },
     [signUp, router],
   );
@@ -197,6 +205,8 @@ const SignUpScreen: FC = () => {
               )}
             />
           </View>
+
+          {submitError && <HelperText type="error">{submitError}</HelperText>}
 
           <Button
             mode="contained"
