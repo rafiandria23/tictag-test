@@ -18,4 +18,6 @@ module.exports = {
       require.resolve('jest-expo/src/preset/assetFileTransformer.js'),
   },
   coverageDirectory: '../../coverage/apps/mobile',
+  // lcov feeds SonarCloud; projectRoot makes its paths repo-relative (tests run in apps/mobile).
+  coverageReporters: ['html', ['lcov', { projectRoot: '../..' }]],
 };
