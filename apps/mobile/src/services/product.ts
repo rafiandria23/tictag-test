@@ -1,4 +1,4 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { createApi } from '@reduxjs/toolkit/query/react';
 
 import type { SuccessTimestamp, ReadAllMetadata } from '../interfaces/api';
 import type {
@@ -10,8 +10,8 @@ import {
   ReadAllProductsPayload,
   ReadAllWarrantyClaimsPayload,
 } from '../types/product';
-import { AuthStorageKey } from '../constants/auth';
-import Storage from '../utils/storage';
+
+import { createAuthenticatedBaseQuery } from './base-query';
 
 type ReadAllPage<T> = SuccessTimestamp<ReadAllMetadata, T[]>;
 
@@ -30,18 +30,7 @@ export const getNextReadAllPage = <T>(
 
 export const productApi = createApi({
   reducerPath: 'productApi',
-  baseQuery: fetchBaseQuery({
-    baseUrl: `${process.env.EXPO_PUBLIC_API_URL}/products`,
-    prepareHeaders: async (headers) => {
-      const accessToken = await Storage.getItem(AuthStorageKey.AccessToken);
-
-      if (accessToken !== null) {
-        headers.set('Authorization', `Bearer ${accessToken}`);
-      }
-
-      return headers;
-    },
-  }),
+  baseQuery: createAuthenticatedBaseQuery('products'),
   endpoints: (builder) => ({
     readById: builder.query<SuccessTimestamp<undefined, Product>, string>({
       query: (id) => ({
@@ -69,18 +58,7 @@ export const productApi = createApi({
 
 export const warrantyClaimApi = createApi({
   reducerPath: 'warrantyClaimApi',
-  baseQuery: fetchBaseQuery({
-    baseUrl: `${process.env.EXPO_PUBLIC_API_URL}/warranty-claims`,
-    prepareHeaders: async (headers) => {
-      const accessToken = await Storage.getItem(AuthStorageKey.AccessToken);
-
-      if (accessToken !== null) {
-        headers.set('Authorization', `Bearer ${accessToken}`);
-      }
-
-      return headers;
-    },
-  }),
+  baseQuery: createAuthenticatedBaseQuery('warranty-claims'),
   endpoints: (builder) => ({
     create: builder.mutation<
       SuccessTimestamp<undefined, WarrantyClaim>,

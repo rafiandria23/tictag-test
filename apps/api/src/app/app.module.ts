@@ -11,7 +11,7 @@ import { JwtModule } from '@nestjs/jwt';
 
 import apiConfig from './configs/api.config';
 import dbConfig from './configs/db.config';
-import jwtConfig from './configs/jwt.config';
+import jwtConfig, { jwtModuleOptions } from './configs/jwt.config';
 
 import { ExceptionFilter } from '../common/filters/exception.filter';
 import { CommonModule } from '../common/common.module';
@@ -43,12 +43,7 @@ import { DashboardModule } from '../dashboard/dashboard.module';
       global: true,
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        secret: configService.get<string>('jwt.secret'),
-        signOptions: {
-          issuer: 'Tictag',
-        },
-      }),
+      useFactory: jwtModuleOptions,
     }),
     CommonModule,
     CaslModule,

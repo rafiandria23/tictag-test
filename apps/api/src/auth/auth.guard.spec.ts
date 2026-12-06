@@ -52,7 +52,12 @@ describe('AuthGuard', () => {
   });
 
   it('should put the verified payload on request.user', async () => {
-    const payload = { id: 'user-id', role: UserRole.Customer };
+    const payload = {
+      id: 'user-id',
+      role: UserRole.Customer,
+      iat: 1_800_000_000,
+      exp: 1_800_604_800,
+    };
     const request: { headers: object; user?: object } = {
       headers: { authorization: 'Bearer valid-token' },
     };
@@ -76,6 +81,19 @@ describe('AuthGuard', () => {
       expect(jwtService.verifyAsync).not.toHaveBeenCalled();
     },
   );
+
+  it('should reject a verified token without an expiry', async () => {
+    jwtService.verifyAsync.mockResolvedValue({
+      id: 'user-id',
+      role: UserRole.Customer,
+    });
+
+    await expect(
+      guard.canActivate(
+        contextFor({ headers: { authorization: 'Bearer legacy-token' } }),
+      ),
+    ).rejects.toThrow(new UnauthorizedException('You are not authorized!'));
+  });
 
   it('should reject a token that fails verification', async () => {
     jwtService.verifyAsync.mockRejectedValue(new Error('invalid signature'));

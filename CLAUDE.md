@@ -40,7 +40,7 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
   - Staff use `/dashboard/*` (`DashboardController` → `DashboardService` → `ProductService`). The class-level `@CheckPolicy(ability => ability.can(Action.Read, CaslSubject.Dashboard))` keeps customers out of every dashboard route, including reads their `Product` / `WarrantyClaim` rules would allow. Keep it there: without it, customers could list every customer's claims.
   - Customers use `/products` and `/warranty-claims` (`ProductController` and `WarrantyClaimController`).
   - Customer claim reads are forced to the caller's own claims: `submitted_by = authUser.id`, set in the controller.
-- **Sign-up and sign-in are per role.** The endpoints are `/auth/staffs/*` and `/auth/customers/*`. An account of one role cannot sign in through the other role's endpoint (the API returns 422 with an empty message). The JWT payload is `{ id, role }`, signed with issuer `Tictag` and **no expiry**.
+- **Sign-up and sign-in are per role.** The endpoints are `/auth/staffs/*` and `/auth/customers/*`. An account of one role cannot sign in through the other role's endpoint (the API returns 422 with an empty message). The JWT payload is `{ id, role }`, signed with issuer `Tictag` and an expiry of `JWT_EXPIRES_IN` (default `7d`; options built by `jwtModuleOptions` in `jwt.config.ts`). `AuthGuard` returns 401 for an expired token and for any token **without `exp`** (issued before expiry existed). There are no refresh tokens and no server-side revocation; sign-out deletes the token on the device.
 - **The four `/auth/*` routes are rate-limited.** `AuthController` carries `@UseGuards(ThrottlerGuard)`: `AUTH_THROTTLER_OPTIONS` in `auth.constant.ts` allows `AuthThrottle.Limit` (10) requests per client IP per `AuthThrottle.Ttl` (60 s). Request 11 gets 429 `Too many attempts! Please try again later.` in the envelope. Counters live in process memory, so they reset on restart and are not shared between instances. No other route is throttled.
 - **Passwords live in their own collection.**
   - `users.password` is a unique ObjectId reference to `user_passwords.hash`.
@@ -67,8 +67,8 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
 - **The mobile app is customer-only.**
   - `app/(app)/_layout.tsx` is the auth gate: if no token is in storage, it calls `router.replace('/auth/sign-in')`.
   - The token is stored with `expo-secure-store` on native and AsyncStorage on web (`utils/storage.ts`).
-  - There is no logout, refresh or 401 handling.
-- **Mobile data access is one RTK Query `createApi` per base URL**: `authApi`, `userApi`, `productApi` and `warrantyClaimApi`. Each API's `prepareHeaders` adds the token from storage. Lists use lazy queries with a local `page` state, infinite scroll and pull-to-refresh. There are no cache tags or invalidation, and refresh is manual.
+  - Sign-out is on the Me tab. Any 401 from an authenticated API deletes the token, clears `user.me` and calls `router.replace('/auth/sign-in')` (`services/base-query.ts`). There is no token refresh.
+- **Mobile data access is one RTK Query `createApi` per base URL**: `authApi`, `userApi`, `productApi` and `warrantyClaimApi`. `userApi`, `productApi` and `warrantyClaimApi` use `createAuthenticatedBaseQuery(resource)` from `services/base-query.ts` (token header plus 401 sign-out); `authApi` uses a plain `fetchBaseQuery` because its routes are public. Lists use lazy queries with a local `page` state, infinite scroll and pull-to-refresh. There are no cache tags or invalidation, and refresh is manual.
 - **Data seeding is manual.** Sign up a staff user, then `POST /api/v1/dashboard/products`. Claims are created from the app (see `README.md`).
 
 ## 4. Stack Details
@@ -113,9 +113,9 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
 
 - Each app has its own `.env.example`. Copy it to `.env` or `.env.local` next to it. Both are git-ignored.
 - **API:**
-  - Variables: `API_HOST`, `API_PORT`, `DB_URI`, `DB_USER`, `DB_PASS`, `DB_NAME`, `JWT_SECRET`.
+  - Variables: `API_HOST`, `API_PORT`, `DB_URI`, `DB_USER`, `DB_PASS`, `DB_NAME`, `JWT_SECRET`, `JWT_EXPIRES_IN`.
   - `ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env', '.env.local'] })` resolves these paths **relative to the process cwd**, which is the workspace root under `nx serve`.
-  - Factories in `apps/api/src/app/configs/{api,db,jwt}.config.ts` use `registerAs` with `_.defaultTo(process.env.X, default)`. Read values with `configService.get<T>('ns.key')` (`api.host`, `api.port`, `db.uri`, `db.user`, `db.pass`, `db.name`, `jwt.secret`).
+  - Factories in `apps/api/src/app/configs/{api,db,jwt}.config.ts` use `registerAs` with `_.defaultTo(process.env.X, default)`. Read values with `configService.get<T>('ns.key')` (`api.host`, `api.port`, `db.uri`, `db.user`, `db.pass`, `db.name`, `jwt.secret`, `jwt.expiresIn`).
 - A new API env var needs three changes: a field in its `registerAs` factory (or a new factory added to `load: [...]` in `app.module.ts`), an entry in `apps/api/.env.example`, and a mention in `README.md` if it matters for running the app.
 - **Mobile:** only `EXPO_PUBLIC_API_URL`, which must include `/api/v1`. Expo inlines it **at bundle time**, so restart Metro after changing it. On the Android emulator or a device, use `10.0.2.2` or the machine's LAN IP, not `127.0.0.1`. On iOS, the generated `Info.plist` sets `NSAllowsLocalNetworking`, so plain `http://127.0.0.1` works in the simulator.
 
@@ -160,7 +160,7 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
 - **Components** are `FC`-typed arrow consts with a separately declared `XProps` interface: `const ProductCard: FC<ProductCardProps> = (...) => { ... }`, with a default export. Never `function` components. Route files follow the same pattern (`const SignInScreen: FC = ...`).
 - **Imports** are relative. There are no path aliases (`paths` is empty). Use `import type` for type-only imports.
 - **UI** uses React Native Paper (MD3) components and the theme from `useMaterial3Theme`, merged with the React Navigation theme through `deepmerge` in the root layout. Icons are `@expo/vector-icons/MaterialCommunityIcons`. Don't add another UI kit.
-- **API calls** go only through the RTK Query services. A new `createApi` must be registered in `stores/index.ts`: its reducer under `reducerPath` **and** its middleware. Base URLs are `` `${process.env.EXPO_PUBLIC_API_URL}/<resource>` ``. Copy `prepareHeaders` from `services/product.ts` for authenticated APIs.
+- **API calls** go only through the RTK Query services. A new `createApi` must be registered in `stores/index.ts`: its reducer under `reducerPath` **and** its middleware. Base URLs are `` `${process.env.EXPO_PUBLIC_API_URL}/<resource>` ``. Authenticated APIs use `baseQuery: createAuthenticatedBaseQuery('<resource>')`; don't copy a `fetchBaseQuery` with its own `prepareHeaders`.
 - **Mirror API types by hand.** `interfaces/*.ts` and `constants/*.ts` duplicate API shapes and enums (`SortDirection`, `WarrantyClaimStatus`, `ProductSortProperty`, `WarrantyClaimSortProperty`). Change them in the same commit as the API.
 - **Forms** use react-hook-form + `zodResolver`. Client schemas in `validations/` mirror the API DTO rules (e.g. password min 6 = `PasswordLength.Min`, `first_name` required). Keep both sides in sync.
 - Use `utils/storage.ts` (`Storage.getItem` / `setItem` / `deleteItem`) for anything persisted. Never call SecureStore or AsyncStorage directly. Keys go in an enum (`AuthStorageKey`).
@@ -198,7 +198,6 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
 - Don't add a second UI kit, path aliases, or `function`-style components to `apps/mobile`.
 - Don't change authentication (token expiry, refresh, roles) or the claim lifecycle without a `spec.md`. These are architectural changes.
 - Known debts. Don't copy these patterns, and fix them only when the task covers them:
-  - JWTs never expire.
   - **Majors pinned by peer ranges** (commit `6cd1db9`). Don't bump them until the blockers ship support:
     - `typescript` 6: `nx` / `@nx/*` (`^6`), `typescript-eslint` (`<6.1.0`), `ts-jest` (`<7`).
     - `eslint` / `@eslint/js` 9: `eslint-plugin-react` (`^9.7` max).

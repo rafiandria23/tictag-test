@@ -58,12 +58,19 @@ export class AuthGuard implements CanActivate {
   }
 
   private async authenticate(accessToken: string) {
-    try {
-      const payload = await this.jwtService.verifyAsync(accessToken);
+    let payload: object;
 
-      return payload;
+    try {
+      payload = await this.jwtService.verifyAsync(accessToken);
     } catch {
       throw new UnauthorizedException('You are not authorized!');
     }
+
+    // Tokens signed before expiry was introduced have no `exp` and would never expire.
+    if (!_.isNumber(_.get(payload, 'exp'))) {
+      throw new UnauthorizedException('You are not authorized!');
+    }
+
+    return payload;
   }
 }

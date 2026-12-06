@@ -15,6 +15,8 @@ Test for Tictag.
 
 Environment variables are available in `.env.example` file inside each app. Please note that for mobile app, I recommend to use machine's IP address for the API base URL, especially when running Android emulator.
 
+Access tokens expire after `JWT_EXPIRES_IN` (default `7d`, any duration such as `30m`, `1h` or `7d`). When a token expires, the API returns 401 and the mobile app sends the user back to sign in.
+
 ## Quick Start
 
 ```zsh

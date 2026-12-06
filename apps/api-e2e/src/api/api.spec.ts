@@ -46,6 +46,12 @@ describe('API', () => {
   it('should return the signed-in user without the password', async () => {
     const token = await signUp('customers');
 
+    // Tokens expire (JWT_EXPIRES_IN); the guard rejects any without `exp`.
+    const claims = JSON.parse(
+      Buffer.from(token.split('.')[1], 'base64url').toString(),
+    );
+    expect(claims.exp).toBeGreaterThan(Date.now() / 1000);
+
     const res = await api.get(`${PREFIX}/users/me`, auth(token));
 
     expect(res.status).toBe(200);
