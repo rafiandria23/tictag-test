@@ -1,0 +1,18 @@
+# Signs up a fresh customer and lands on the Products tab.
+appId: com.rafiandria23.tictagtest
+---
+- clearKeychain
+- launchApp:
+    clearState: true
+- tapOn: Create an account
+- tapOn: First name
+- inputText: Maestro
+- tapOn: Email
+- evalScript: ${output.email = 'maestro.' + Date.now() + '@example.com'}
+- inputText: ${output.email}
+- tapOn: Password
+- inputText: secret123
+- hideKeyboard
+- tapOn: Sign up
+- assertVisible: Products
+- assertVisible: Warranty Claims

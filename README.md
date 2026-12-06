@@ -57,6 +57,18 @@ nx run mobile:start
 1. Once the claim has been made, the default status is `pending`. Send an HTTP PATCH request to approve/reject a claim.
 2. In the mobile app, pull down the **Warranty Claims** tab screen to refresh the list.
 
+### Mobile E2E (Maestro)
+
+The flows in `apps/mobile-e2e/flows` drive the app from the outside: sign up as a customer, then file a claim against a seeded product.
+
+1. Install the [Maestro CLI](https://docs.maestro.dev/getting-started/installing-maestro).
+2. Run MongoDB and the API (`yarn nx run api:serve`), and seed one product (see **Data Seeding**).
+3. Install a dev build on a simulator or emulator: `yarn nx run mobile:run-ios` (or `mobile:run-android`).
+4. Run the flows, passing the seeded product's name:
+
+```zsh
+yarn nx run mobile-e2e:e2e -- -e PRODUCT_NAME="Maestro Phone"
+```
 
 ## API Docs
 

@@ -1,0 +1,21 @@
+# Files a warranty claim against a seeded product and finds it, pending, on the Warranty Claims tab.
+# Seed the product first (README → Data Seeding); pass its name with -e PRODUCT_NAME=...
+appId: com.rafiandria23.tictagtest
+env:
+  PRODUCT_NAME: ${PRODUCT_NAME || 'Maestro Phone'}
+---
+- runFlow: sign-up.yaml
+- evalScript: ${output.claim = 'Broken screen ' + Date.now()}
+- scrollUntilVisible:
+    element: ${PRODUCT_NAME}
+- tapOn: ${PRODUCT_NAME}
+- tapOn: Claim warranty
+- tapOn: Name
+- inputText: ${output.claim}
+- tapOn: Description
+- inputText: The screen cracked on its own.
+- hideKeyboard
+- tapOn: Submit
+- assertVisible: ${output.claim}
+- tapOn: ${output.claim}
+- assertVisible: Pending

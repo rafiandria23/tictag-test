@@ -5,6 +5,13 @@
   "projectType": "application",
   "tags": [],
   "implicitDependencies": ["mobile"],
-  "// targets": "to see all targets run: nx show project mobile-e2e --web",
-  "targets": {}
+  "targets": {
+    "e2e": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/mobile-e2e",
+        "command": "maestro test flows"
+      }
+    }
+  }
 }
