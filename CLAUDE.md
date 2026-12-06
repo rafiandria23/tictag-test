@@ -13,14 +13,14 @@ A product warranty-claim system, built as a take-home test in an Nx monorepo. Th
 
 ## 2. Repository Layout
 
-| Path | Nx project | What it is |
-| --- | --- | --- |
-| `apps/api` | `api` | NestJS 12 REST API on Express, MongoDB through Mongoose 9, JWT auth, CASL authorization (port 3000) |
-| `apps/mobile` | `mobile` | Expo 58 / React Native 0.88 customer app: expo-router, RTK Query, React Native Paper (MD3) |
-| `apps/api-e2e` | `api-e2e` | Jest + axios e2e against a running API. Currently a stale scaffold (§6) |
-| `apps/mobile-e2e` | `mobile-e2e` | Detox e2e (`.detoxrc.json`: iPhone 14 simulator, Android emulator) |
-| `tools/scripts` | — | `eas-build-pre-install.mjs` and `eas-build-post-install.mjs`, which make EAS Build work in the monorepo |
-| `graphify-out/` | — | Knowledge graph. Only `graph.json`, `GRAPH_REPORT.md` and `.graphify_labels.json` are committed |
+| Path              | Nx project   | What it is                                                                                              |
+| ----------------- | ------------ | ------------------------------------------------------------------------------------------------------- |
+| `apps/api`        | `api`        | NestJS 12 REST API on Express, MongoDB through Mongoose 9, JWT auth, CASL authorization (port 3000)     |
+| `apps/mobile`     | `mobile`     | Expo 58 / React Native 0.88 customer app: expo-router, RTK Query, React Native Paper (MD3)              |
+| `apps/api-e2e`    | `api-e2e`    | Jest + axios e2e against a running API. Currently a stale scaffold (§6)                                 |
+| `apps/mobile-e2e` | `mobile-e2e` | Maestro flows (`flows/*.yaml`) run against an installed dev build                                       |
+| `tools/scripts`   | —            | `eas-build-pre-install.mjs` and `eas-build-post-install.mjs`, which make EAS Build work in the monorepo |
+| `graphify-out/`   | —            | Knowledge graph. Only `graph.json`, `GRAPH_REPORT.md` and `.graphify_labels.json` are committed         |
 
 There is no `libs/` folder. The API and the mobile app share **no code**. Project names are the short, unscoped names in the table (`api`, not `@rafiandria23/...`).
 
@@ -29,12 +29,13 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
 - **Authentication is global and opt-out.** `AuthGuard` is registered as `APP_GUARD`, so every route requires `Authorization: Bearer <jwt>`. Mark a route with `@Public()` to skip it (metadata key `auth_public`). The guard puts `{ id, role }` (`AuthUser`) on `request.user`. Handlers read it with the `@Auth()` param decorator.
 - **Authorization is CASL, applied per controller.** Put `@UseGuards(PolicyGuard)` on the controller and `@CheckPolicy((ability) => ability.can(Action.X, Subject))` on each handler. `AbilityFactory.createForUser()` builds the ability from the role:
 
-  | Role (`UserRole`) | `Product` | `WarrantyClaim` |
-  | --- | --- | --- |
-  | `staff` | create, read, update, delete | read, update |
-  | `customer` (also the `default` branch) | read | create, read |
+  | Role (`UserRole`)                      | `Product`                    | `WarrantyClaim` |
+  | -------------------------------------- | ---------------------------- | --------------- |
+  | `staff`                                | create, read, update, delete | read, update    |
+  | `customer` (also the `default` branch) | read                         | create, read    |
 
   CASL subjects are the Mongoose schema classes themselves (`Product`, `WarrantyClaim`), plus `'all'`. A handler without `@CheckPolicy` passes. With several handlers, all must pass, otherwise the guard throws `ForbiddenException`.
+
 - **Staff and customer routes live on separate controllers.**
   - Staff use `/dashboard/*` (`DashboardController` → `DashboardService` → `ProductService`).
   - Customers use `/products` and `/warranty-claims` (`ProductController` and `WarrantyClaimController`).
@@ -75,7 +76,7 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
   - `apps/mobile` sets `strict: true`.
 - **API:** NestJS 12 (`@nestjs/platform-express`, `config`, `jwt`, `mongoose`, `swagger`), Mongoose 9, `@casl/ability` 7, `class-validator` / `class-transformer`, bcrypt, helmet, morgan, lodash, dayjs, `tipe-apa` (type guards). Built with webpack (`NxAppWebpackPlugin`, `tsc` compiler) to `dist/apps/api`.
 - **Mobile:** Expo 58, expo-router 58 (`typedRoutes`), React 19, React Native 0.88, react-native-paper 5 with `@pchmn/expo-material3-theme`, Redux Toolkit 2 / RTK Query, react-hook-form + zod 4, `validator`, `@expo/vector-icons` (MaterialCommunityIcons), `react-native-svg-transformer`, EAS (`eas.json`: `development`, `preview`, `production`).
-- **Tests:** Jest 30 (`@nx/jest`, `ts-jest` / `babel-jest`, `jest-expo` preset), `@nestjs/testing`, Testing Library (React Native), Detox 20.
+- **Tests:** Jest 30 (`@nx/jest`, `ts-jest` / `babel-jest`, `jest-expo` preset), `@nestjs/testing`, Testing Library (React Native), Maestro (CLI installed separately) for mobile e2e.
 - **Lint and format:** ESLint 9 (pinned: see §6) with flat config: a root `eslint.config.mjs` built on `@nx/eslint-plugin` (`@nx/enforce-module-boundaries`), extended by each project's `eslint.config.mjs`. Prettier 3 (`singleQuote`, `semi`, `trailingComma: all`). EditorConfig: 2 spaces, final newline.
 - **CI:** GitHub Actions (`.github/workflows/ci.yaml`), which only installs and runs a SonarCloud scan. Dependencies are updated by Renovate (`renovate.json`), which auto-merges minor, patch, pin and digest updates.
 
@@ -105,7 +106,7 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
   - `ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env', '.env.local'] })` resolves these paths **relative to the process cwd**, which is the workspace root under `nx serve`.
   - Factories in `apps/api/src/app/configs/{api,db,jwt}.config.ts` use `registerAs` with `_.defaultTo(process.env.X, default)`. Read values with `configService.get<T>('ns.key')` (`api.host`, `api.port`, `db.uri`, `db.user`, `db.pass`, `db.name`, `jwt.secret`).
 - A new API env var needs three changes: a field in its `registerAs` factory (or a new factory added to `load: [...]` in `app.module.ts`), an entry in `apps/api/.env.example`, and a mention in `README.md` if it matters for running the app.
-- **Mobile:** only `EXPO_PUBLIC_API_URL`, which must include `/api/v1`. Expo inlines it **at bundle time**, so restart Metro after changing it. On the Android emulator or a device, use `10.0.2.2` or the machine's LAN IP, not `127.0.0.1`. The Detox config plugin allows cleartext traffic to `10.0.2.2` and `localhost`.
+- **Mobile:** only `EXPO_PUBLIC_API_URL`, which must include `/api/v1`. Expo inlines it **at bundle time**, so restart Metro after changing it. On the Android emulator or a device, use `10.0.2.2` or the machine's LAN IP, not `127.0.0.1`. On iOS, the generated `Info.plist` sets `NSAllowsLocalNetworking`, so plain `http://127.0.0.1` works in the simulator.
 
 ### API (`apps/api`)
 
@@ -164,7 +165,7 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
 - Test pure logic directly. Good targets: `AbilityFactory.createForUser`, `PolicyGuard`, `AuthGuard.extractAccessToken` (through `canActivate`), the `ExceptionFilter` mapping, the filter building in `ProductService.readAll*`, and the zod schemas.
 - **e2e needs real infrastructure.**
   - `api-e2e`: a running MongoDB plus `yarn nx run api:serve`. Its axios `baseURL` is `http://${HOST ?? 'localhost'}:${PORT ?? '3000'}`.
-  - `mobile-e2e`: a native build (`prebuild` → Detox build) and a simulator or emulator.
+  - `mobile-e2e`: the Maestro CLI, a dev build installed on a simulator or emulator (`mobile:run-ios` / `mobile:run-android`), a running API and a seeded product (`README.md`). Flows target inputs by `testID`, not by label.
 
 ### Git
 
@@ -221,7 +222,7 @@ yarn nx format:check --all            # fix with: yarn nx format:write
 
 # e2e
 yarn nx run api-e2e:e2e               # API must be running
-yarn nx show project mobile-e2e       # list the Detox targets, then run the one for your platform
+yarn nx run mobile-e2e:e2e -- -e PRODUCT_NAME="Maestro Phone"   # Maestro; dev build installed, API running
 
 yarn nx show project <name>           # real target list
 yarn nx reset                         # stale Nx cache or daemon
@@ -233,19 +234,18 @@ Inferred targets come from the plugins in `nx.json`:
 - `@nx/expo`: `start`, `build`, `prebuild`, `serve`, `install`, `export`, `submit`, `run-ios`, `run-android`
 - `@nx/eslint`: `lint`
 - `@nx/jest`: `test` (excludes `apps/api-e2e`)
-- `@nx/detox`: Detox targets
 
-Only `api:serve` and `api-e2e:e2e` are declared in `project.json`.
+Only `api:serve`, `api-e2e:e2e` and `mobile-e2e:e2e` are declared in `project.json`.
 
 **CI does not gate quality.** `.github/workflows/ci.yaml` runs on every push to every branch, but it only installs with `yarn --immutable` and runs the SonarCloud scan. Run these locally before pushing:
 
-| Check | Command |
-| --- | --- |
-| Format | `yarn nx format:check --all` |
-| Lint | `yarn nx run-many -t lint` |
-| Unit tests | `yarn nx run-many -t test` |
-| Build | `yarn nx run-many -t build --projects=api`. There is no `typecheck` target, so the build is the API's typecheck |
-| API e2e | MongoDB + `api:serve`, then `yarn nx run api-e2e:e2e` |
+| Check      | Command                                                                                                         |
+| ---------- | --------------------------------------------------------------------------------------------------------------- |
+| Format     | `yarn nx format:check --all`                                                                                    |
+| Lint       | `yarn nx run-many -t lint`                                                                                      |
+| Unit tests | `yarn nx run-many -t test`                                                                                      |
+| Build      | `yarn nx run-many -t build --projects=api`. There is no `typecheck` target, so the build is the API's typecheck |
+| API e2e    | MongoDB + `api:serve`, then `yarn nx run api-e2e:e2e`                                                           |
 
 ## 8. Generated Files (never edit by hand)
 
@@ -289,6 +289,7 @@ These mirror the owner's global standards, so agents that don't load them follow
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
 
 Rules:
+
 - When graphify-out/graph.json exists, run `graphify query "<question>"` before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. Read raw files only for lines the graph or an earlier read already located. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. When the answer is under a Markdown heading, `graphify section "<heading>"` prints that section's text, so the .md need not be opened. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
 - If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
