@@ -129,5 +129,20 @@ describe('API', () => {
     );
     expect(read.status).toBe(200);
     expect(read.data.data.status).toBe('approved');
+
+    const remove = await api.delete(
+      `${PREFIX}/dashboard/products/${product.data.data._id}`,
+      auth(staff),
+    );
+    expect(remove.status).toBe(422);
+    expect(remove.data.data.message).toBe('Product has warranty claims!');
+
+    // Filter values are matched literally; an invalid pattern used to 500.
+    const search = await api.get(`${PREFIX}/products`, {
+      ...auth(customer),
+      params: { name: 'E2E Phone (' },
+    });
+    expect(search.status).toBe(200);
+    expect(search.data.metadata.total).toBe(0);
   });
 });

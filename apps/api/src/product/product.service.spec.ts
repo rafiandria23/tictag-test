@@ -52,7 +52,7 @@ describe('ProductService', () => {
     jest.Mock
   >;
   let warrantyClaimModel: Record<
-    'create' | 'findById' | 'find' | 'countDocuments' | 'deleteMany',
+    'create' | 'findById' | 'find' | 'countDocuments',
     jest.Mock
   >;
 
@@ -69,7 +69,6 @@ describe('ProductService', () => {
       findById: jest.fn(),
       find: jest.fn(),
       countDocuments: jest.fn(),
-      deleteMany: jest.fn(),
     };
 
     const module = await Test.createTestingModule({
@@ -131,6 +130,21 @@ describe('ProductService', () => {
       expect(query.sort).toHaveBeenCalledWith({ _id: SortDirection.Desc });
     });
 
+    it('should match filter values literally, not as patterns', async () => {
+      productModel.find.mockReturnValue(chain([]));
+      productModel.countDocuments.mockResolvedValue(0);
+
+      await service.readAll({
+        page: 1,
+        page_size: 10,
+        sort: SortDirection.Asc,
+        sort_by: ProductSortProperty.Id,
+        name: 'a(b.*',
+      });
+
+      expect(productModel.find).toHaveBeenCalledWith({ name: /a\(b\.\*/i });
+    });
+
     it('should not filter when only pagination and sort are given', async () => {
       const query = chain([]);
       productModel.find.mockReturnValue(query);
@@ -174,19 +188,32 @@ describe('ProductService', () => {
   });
 
   describe('delete', () => {
-    it('should delete the product and its warranty claims', async () => {
+    it('should delete a product without warranty claims', async () => {
       const deleteOne = jest.fn(() => chain(undefined));
       const product = { _id: new Types.ObjectId(productId), deleteOne };
       productModel.findById.mockReturnValue(chain(product));
-      warrantyClaimModel.deleteMany.mockReturnValue(chain(undefined));
+      warrantyClaimModel.countDocuments.mockResolvedValue(0);
 
       await service.delete(productId);
 
       expect(productModel.findById).toHaveBeenCalledWith(productId);
-      expect(warrantyClaimModel.deleteMany).toHaveBeenCalledWith({
+      expect(warrantyClaimModel.countDocuments).toHaveBeenCalledWith({
         product: product._id,
       });
       expect(deleteOne).toHaveBeenCalled();
+    });
+
+    it('should keep a product that has warranty claims and throw 422', async () => {
+      const deleteOne = jest.fn(() => chain(undefined));
+      productModel.findById.mockReturnValue(
+        chain({ _id: new Types.ObjectId(productId), deleteOne }),
+      );
+      warrantyClaimModel.countDocuments.mockResolvedValue(2);
+
+      await expect(service.delete(productId)).rejects.toThrow(
+        new UnprocessableEntityException('Product has warranty claims!'),
+      );
+      expect(deleteOne).not.toHaveBeenCalled();
     });
 
     it('should throw 422 when the product does not exist', async () => {
@@ -195,7 +222,7 @@ describe('ProductService', () => {
       await expect(service.delete(productId)).rejects.toThrow(
         new UnprocessableEntityException('Product is not found!'),
       );
-      expect(warrantyClaimModel.deleteMany).not.toHaveBeenCalled();
+      expect(warrantyClaimModel.countDocuments).not.toHaveBeenCalled();
     });
   });
 
@@ -258,6 +285,7 @@ describe('ProductService', () => {
         sort: SortDirection.Asc,
         sort_by: WarrantyClaimSortProperty.ConfirmedAt,
         status: WarrantyClaimStatus.Pending,
+        name: 'screen (2)',
         product: productId,
         submitted_by: customerId,
       }),
@@ -265,6 +293,7 @@ describe('ProductService', () => {
 
     const filters = {
       status: /pending/i,
+      name: /screen \(2\)/i,
       product: new Types.ObjectId(productId),
       submitted_by: new Types.ObjectId(customerId),
     };

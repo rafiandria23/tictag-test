@@ -49,13 +49,13 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
 - **Every response uses one envelope**, successes and errors alike: `{ success, timestamp, metadata?, data? }`.
   - Successes are built with `CommonService.successTimestamp()`.
   - Errors are wrapped by the global catch-all `ExceptionFilter` with `success: false`: `data` is `{ message }` or a validation-error array. Unknown errors become 500 `Oops! Something unexpected occurred.`
-- **Business failures are 422.** Not found, already exists, wrong password, wrong role, and claim already confirmed all throw `UnprocessableEntityException`. 404 and 409 are not used.
+- **Business failures are 422.** Not found, already exists, wrong password, wrong role, claim already confirmed, and deleting a product that has claims (`Product has warranty claims!`; claims are customer records, so they are never cascaded away) all throw `UnprocessableEntityException`. 404 and 409 are not used.
 - **A claim is confirmed once.**
   - `PATCH /dashboard/warranty-claims/:id/{approve,reject}` only moves a claim out of `pending`. It sets `status`, `confirmed_by` and `confirmed_at`.
   - Any later attempt returns 422 `Warranty claim is already <status>!`.
   - The staff claim list's `status` filter **defaults to `pending`**.
 - **List endpoints share one generic query engine.**
-  - `ProductService.readAll` and `readAllWarrantyClaims` remove the pagination and sort keys from the DTO. Every remaining field becomes a filter: strings become case-insensitive `RegExp`, and the ref fields (`product`, `submitted_by`, `confirmed_by`) become `ObjectId`.
+  - `ProductService.readAll` and `readAllWarrantyClaims` remove the pagination and sort keys from the DTO. Every remaining field becomes a filter: strings become case-insensitive `RegExp` built from `_.escapeRegExp(value)` (a literal substring match, never a user-supplied pattern), and the ref fields (`product`, `submitted_by`, `confirmed_by`) become `ObjectId`.
   - `countDocuments` runs in parallel with `find`, giving `metadata.total`.
   - To add a filter, add a field to the DTO. Nothing else changes.
 - **The HTTP platform is Fastify** (`@nestjs/platform-fastify`), set up in `main.ts`. Don't import from `express` or add Express middleware.
@@ -199,8 +199,6 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
 - Don't change authentication (token expiry, refresh, roles) or the claim lifecycle without a `spec.md`. These are architectural changes.
 - Known debts. Don't copy these patterns, and fix them only when the task covers them:
   - JWTs never expire.
-  - List filters build `new RegExp(userInput)` without escaping (500s, ReDoS).
-  - Deleting a product does not cascade to its claims.
   - **Majors pinned by peer ranges** (commit `6cd1db9`). Don't bump them until the blockers ship support:
     - `typescript` 6: `nx` / `@nx/*` (`^6`), `typescript-eslint` (`<6.1.0`), `ts-jest` (`<7`).
     - `eslint` / `@eslint/js` 9: `eslint-plugin-react` (`^9.7` max).

@@ -53,7 +53,12 @@ export class ProductService {
 
     if (!_.isEmpty(candidates)) {
       _.forOwn(candidates, (candidateValue, candidateKey) => {
-        _.set(filters, candidateKey, new RegExp(candidateValue as string, 'i'));
+        // Escaped: the value is a substring to match, not a pattern (avoids 500s and ReDoS).
+        _.set(
+          filters,
+          candidateKey,
+          new RegExp(_.escapeRegExp(candidateValue as string), 'i'),
+        );
       });
     }
 
@@ -110,14 +115,16 @@ export class ProductService {
       throw new UnprocessableEntityException('Product is not found!');
     }
 
-    await Promise.all([
-      this.warrantyClaimModel
-        .deleteMany({
-          product: existingProduct._id,
-        })
-        .exec(),
-      existingProduct.deleteOne().exec(),
-    ]);
+    // Claims are the customers' records, so a product with claims stays.
+    const warrantyClaimCount = await this.warrantyClaimModel.countDocuments({
+      product: existingProduct._id,
+    });
+
+    if (warrantyClaimCount) {
+      throw new UnprocessableEntityException('Product has warranty claims!');
+    }
+
+    await existingProduct.deleteOne().exec();
 
     return this.commonService.successTimestamp();
   }
@@ -194,7 +201,7 @@ export class ProductService {
           candidateKey,
           refCandidateKeys.includes(candidateKey)
             ? new Types.ObjectId(candidateValue as string)
-            : new RegExp(candidateValue as string, 'i'),
+            : new RegExp(_.escapeRegExp(candidateValue as string), 'i'),
         );
       });
     }
