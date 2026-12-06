@@ -15,6 +15,7 @@ concurrency:
 env:
   NX_DAEMON: false
   NX_NO_CLOUD: true
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: 0
 
 jobs:
   check:
@@ -30,8 +31,12 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+      # Node >= 25 no longer bundles Corepack, so install a pinned one; Yarn
+      # does not exist until Corepack runs (the one sanctioned npm use, see CLAUDE.md).
       - name: Enable Corepack
-        run: corepack enable
+        run: |
+          npm install --global --no-audit --no-fund corepack@0.36.0
+          corepack enable
       - name: Install Dependencies
         run: yarn install --immutable
       # yarn.config.cjs: nx/@nx/* lockstep, NestJS major, Expo SDK line.
@@ -39,12 +44,23 @@ jobs:
         run: yarn constraints
       - name: Format
         run: yarn nx format:check --all
-      - name: Lint & Test
-        run: yarn nx run-many -t lint test
+      - name: Lint
+        run: yarn nx run-many -t lint
+      - name: Test
+        run: yarn nx run-many -t test --coverage
       # No typecheck target exists; the API build is its typecheck. The mobile
       # build is EAS (needs an Expo account), so it is not run here.
       - name: Build API
         run: yarn nx run api:build
+      - name: Upload Coverage
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: |
+            coverage/apps/api/lcov.info
+            coverage/apps/mobile/lcov.info
+          if-no-files-found: error
+          retention-days: 7
 
   sonar:
     name: SonarCloud
@@ -64,10 +80,18 @@ jobs:
         with:
           node-version-file: .nvmrc
       - name: Enable Corepack
-        run: corepack enable
+        run: |
+          npm install --global --no-audit --no-fund corepack@0.36.0
+          corepack enable
       # Installed packages let the analyzer resolve TypeScript types.
       - name: Install Dependencies
         run: yarn install --immutable
+      # The artifact root is coverage/apps (common parent of the uploaded files).
+      - name: Download Coverage
+        uses: actions/download-artifact@v8
+        with:
+          name: coverage
+          path: coverage/apps
       - name: Analyze Code
         uses: SonarSource/sonarqube-scan-action@v8
         env:
