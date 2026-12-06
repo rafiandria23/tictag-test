@@ -161,7 +161,8 @@ There is no `libs/` folder. The API and the mobile app share **no code**. Projec
 - Unit specs sit next to the source as `*.spec.ts` / `*.spec.tsx`.
   - **API:** use `@nestjs/testing`'s `Test.createTestingModule`. Provide **every** constructor dependency: mock models with `{ provide: getModelToken(X.name), useValue: ... }`, and also mock `JwtService`, `CommonService`, `Reflector` and so on.
   - The existing API specs are Nest CLI scaffolds that register only the class under test, so most likely fail as written. Fix one before relying on it.
-  - **Mobile:** use the `jest-expo` preset with `@testing-library/react-native`. `src/test-setup.ts` loads `@testing-library/jest-native/extend-expect`. The mobile app has **no specs yet**.
+  - **Mobile:** use the `jest-expo` preset with `@testing-library/react-native`. `src/test-setup.ts` loads `@testing-library/jest-native/extend-expect`. Testing Library 14 is async: `await render(...)` and `await fireEvent.*`.
+  - **Route screens are the exception to colocation:** expo-router turns every file under `src/app/` into a route, so their specs go in `src/__tests__/app/`, mirroring the route path (`src/__tests__/app/auth/sign-in.spec.tsx`). Mock `expo-router`, the RTK Query service module and `utils/storage`.
 - Test pure logic directly. Good targets: `AbilityFactory.createForUser`, `PolicyGuard`, `AuthGuard.extractAccessToken` (through `canActivate`), the `ExceptionFilter` mapping, the filter building in `ProductService.readAll*`, and the zod schemas.
 - **e2e needs real infrastructure.**
   - `api-e2e`: a running MongoDB plus `yarn nx run api:serve`. Its axios `baseURL` is `http://${HOST ?? 'localhost'}:${PORT ?? '3000'}`.
