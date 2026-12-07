@@ -65,8 +65,8 @@
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "@expo/cli": "58.1.23",
-    "@nestjs/schematics": "^12.0.0",
-    "@nestjs/testing": "^12.0.0",
+    "@nestjs/schematics": "12.0.17",
+    "@nestjs/testing": "12.6.3",
     "@nx/eslint": "24.1.1",
     "@nx/eslint-plugin": "24.1.1",
     "@nx/expo": "24.1.1",
